@@ -53,7 +53,7 @@ void loop(){
 ```
 
 
-### set(x, y, color)
+### .set(x, y, color)
 
 Sets the color for an individual pixel with the coordinates and two different types of colors. The X is the longer axis (10 LEDs) while the Y is the shorter one (7LEDs). Examples:
 
@@ -84,7 +84,7 @@ void loop(){
 
 ## Working with pixels
 
-While there are many ways of using Sparkle Shield, here we'll show how to control individual pixels so you can work out your own logic. [This program](](https://github.com/scottyallen/SparkleShield/blob/master/arduino/SparkleShield/examples/Demo/Demo.ino) shows a red pixel in the position `(x,y)=(0, 0)`:
+While there are many ways of using Sparkle Shield, here we'll show how to control individual pixels so you can work out your own logic. [This program](https://github.com/scottyallen/SparkleShield/blob/master/arduino/SparkleShield/examples/Demo/Demo.ino) shows a red pixel in the position `(x,y)=(0, 0)`:
 
 ```cpp
 #include <FastLED.h>

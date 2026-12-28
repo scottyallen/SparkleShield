@@ -1,0 +1,4 @@
+(version 1)
+(rule "Capacitors clear of the header plastic"
+  (condition "(A.Reference == 'J1' && B.Reference == 'C*') || (A.Reference == 'C*' && B.Reference == 'J1')")
+  (constraint courtyard_clearance (min 0.25mm)))

@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Arduino Uno R3 shield header pads at the positions of the Sparkle Shield v3 Eagle package UNO_R3_SHIELD_NOLABELS. Origin = board bottom-left corner (Eagle origin). Pad numbers match the KiCad symbol MCU_Module:Arduino_UNO_R3.")
+	(descr "Arduino Uno R3 shield header pads at the positions of the Sparkle Shield v3 Eagle package UNO_R3_SHIELD_NOLABELS. Origin = board bottom-left corner (Eagle origin), except D8..SCL, moved 0.254 mm to the real Uno 4.064 mm D7-D8 gap. Pad numbers match the KiCad symbol MCU_Module:Arduino_UNO_R3.")
 	(tags "Arduino UNO R3 shield")
 	(property "Reference" "REF**"
 		(at 28 -72 0)
@@ -41,7 +41,7 @@
 	)
 	(fp_rect
 		(start 2 -65.3)
-		(end 5.6 -17.2)
+		(end 5.6 -16.946)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -222,7 +222,7 @@
 		(uuid "1edd3cf4-62c2-50b5-a721-9a4bac910430")
 	)
 	(pad "23" thru_hole circle
-		(at 3.81 -41.91)
+		(at 3.81 -41.656)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -230,7 +230,7 @@
 		(uuid "83b2ff0e-5200-5333-a539-18627e49865d")
 	)
 	(pad "24" thru_hole circle
-		(at 3.81 -39.37)
+		(at 3.81 -39.116)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -238,7 +238,7 @@
 		(uuid "88508ada-78e0-5fa7-9862-46360e4bfbe7")
 	)
 	(pad "25" thru_hole circle
-		(at 3.81 -36.83)
+		(at 3.81 -36.576)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -246,7 +246,7 @@
 		(uuid "d82e1dee-4762-5f27-bda5-77246ce6a109")
 	)
 	(pad "26" thru_hole circle
-		(at 3.81 -34.29)
+		(at 3.81 -34.036)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -254,7 +254,7 @@
 		(uuid "8b90ef50-419b-547c-9b33-74bd28ebd04a")
 	)
 	(pad "27" thru_hole circle
-		(at 3.81 -31.75)
+		(at 3.81 -31.496)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -262,7 +262,7 @@
 		(uuid "c2f61e38-fe44-5c68-96f0-0a93cf71e9ff")
 	)
 	(pad "28" thru_hole circle
-		(at 3.81 -29.21)
+		(at 3.81 -28.956)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -270,7 +270,7 @@
 		(uuid "5ff480aa-e06b-59b0-8d6f-2c172682bdff")
 	)
 	(pad "29" thru_hole circle
-		(at 3.81 -26.67)
+		(at 3.81 -26.416)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -278,7 +278,7 @@
 		(uuid "dc4a4251-eda1-5e5d-b671-c817f8b6bdfe")
 	)
 	(pad "30" thru_hole circle
-		(at 3.81 -24.13)
+		(at 3.81 -23.876)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -286,7 +286,7 @@
 		(uuid "d1ca7fc5-9736-5309-a2b2-81f57cf17716")
 	)
 	(pad "31" thru_hole circle
-		(at 3.81 -21.59)
+		(at 3.81 -21.336)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -294,7 +294,7 @@
 		(uuid "1c33a4f1-c7d1-531c-8073-caefc568fae0")
 	)
 	(pad "32" thru_hole circle
-		(at 3.81 -19.05)
+		(at 3.81 -18.796)
 		(size 1.88 1.88)
 		(drill 1.016)
 		(layers "*.Cu" "*.Mask")
@@ -406,7 +406,7 @@
 		)
 	)
 	(fp_text user "8"
-		(at 1.27 -41.91 90)
+		(at 1.27 -41.656 90)
 		(layer "F.SilkS")
 		(uuid "e2a8a984-4e2b-5ce9-bfed-a24c85aae400")
 		(effects
@@ -417,7 +417,7 @@
 		)
 	)
 	(fp_text user "9"
-		(at 1.27 -39.37 90)
+		(at 1.27 -39.116 90)
 		(layer "F.SilkS")
 		(uuid "938fee90-8d38-5907-957a-0146068a4515")
 		(effects
@@ -428,7 +428,7 @@
 		)
 	)
 	(fp_text user "10"
-		(at 1.27 -36.83 90)
+		(at 1.27 -36.576 90)
 		(layer "F.SilkS")
 		(uuid "0ccb5f46-9464-5888-b3de-9e4179a45e12")
 		(effects
@@ -439,7 +439,7 @@
 		)
 	)
 	(fp_text user "11"
-		(at 1.27 -34.29 90)
+		(at 1.27 -34.036 90)
 		(layer "F.SilkS")
 		(uuid "b65fba0f-6f40-50a8-883e-3d3f4bb98fef")
 		(effects
@@ -450,7 +450,7 @@
 		)
 	)
 	(fp_text user "12"
-		(at 1.27 -31.75 90)
+		(at 1.27 -31.496 90)
 		(layer "F.SilkS")
 		(uuid "833844a7-b6e3-555a-a077-0a9dc05e5bdb")
 		(effects
@@ -461,7 +461,7 @@
 		)
 	)
 	(fp_text user "13"
-		(at 1.27 -29.21 90)
+		(at 1.27 -28.956 90)
 		(layer "F.SilkS")
 		(uuid "a00b695c-52f7-590c-8f75-c1053ae60c2f")
 		(effects
@@ -472,7 +472,7 @@
 		)
 	)
 	(fp_text user "GND"
-		(at 1.27 -26.67 90)
+		(at 1.27 -26.416 90)
 		(layer "F.SilkS")
 		(uuid "20d5981c-1de4-56cc-a948-1b0d5ce2c709")
 		(effects
@@ -615,7 +615,7 @@
 		)
 	)
 	(fp_text user "AREF"
-		(at 1.27 -22.86 90)
+		(at 1.27 -22.606 90)
 		(layer "F.SilkS")
 		(uuid "0289ec5d-5bcd-51a0-a55a-a86c7be0b195")
 		(effects
@@ -639,7 +639,7 @@
 	)
 	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x10_P2.54mm_Vertical.step"
 		(offset
-			(xyz 3.81 41.91 -1.6)
+			(xyz 3.81 41.656 -1.6)
 		)
 		(scale
 			(xyz 1 1 1)

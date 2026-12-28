@@ -6,55 +6,59 @@ Why and how it was designed: [docs/design.md](docs/design.md). Picture of the id
 
 **Status (2026-12-28): designed and checked in CAD, not printed, never tried on a real LED.** The LED dimensions are datasheet numbers, not measurements.
 
-![Jig with the sliders open and an LED loaded](docs/renders/jig-open-end.png)
+![Jaws open with an LED loaded](docs/renders/jig-open.png)
+
+![One jaw, as printed](docs/renders/jaw-print-orientation.png)
 
 ## How it works
 
-- **Holder (green).** A fixed plate. The LED slides in sideways from the open end. A lip over the LED's flange stops it lifting, a slot grips the top 1mm of the legs, and the end of the slot sets where the LED stops.
-- **Sliders (orange and blue).** Two copies of the same part. They slide toward each other under the holder, and their fingers push alternate legs to opposite sides.
-- **Tray (grey).** Rails the sliders run on, a centre stop both sliders close against, and the post the holder screws to.
+Two jaws slide together on two guide pins. They are the same part: turn one half a turn and it mates with the other. Each jaw carries:
 
-The bend starts at the underside of the holder plate, so it is at the same height on every LED. A bent LED sits about 2.6mm above the board (1mm straight plus 1.6mm of slope).
+- **Fingers** that push two of the four legs across to the other side.
+- **Half of a well** on top. Up to the top of the LED's flange it is flange-sized. Above that it narrows to the LED's body, and that step is a lip that holds the flange down once the jaws are closed.
+- **A groove** that grips the top 1mm of the legs once the jaws are closed, so that part stays straight.
+- **A guide wall** beside the well that sticks out past the jaw's face. With one from each jaw, the LED sits between two walls and lines up with the fingers even while the jaws are open.
+
+A bent LED sits about 2.6mm above the board (1mm straight plus 1.6mm of slope).
+
+**The known weak point:** the lip and the groove only close around the LED at the very end of the squeeze, but the fingers reach the legs when the jaws are still about 3mm apart. So the LED is loose for most of the stroke and may ride up, and the lip then has to push it back down as the jaws meet. If the LED has lifted more than about 0.3mm by then, the lip will catch the side of the flange and the jaws will not close. Resting a finger on the dome while squeezing avoids that.
 
 ## What to print
 
 | File | How many | How |
 |---|---|---|
-| `STL/slider.stl` | 2 | As exported: lying on its back, working face up. No supports. |
-| `STL/holder.stl` | 1 | As exported: flat side down. No supports. |
-| `STL/tray.stl` | 1 | As exported: floor down. No supports. |
+| `STL/jaw.stl` | 2 | As exported: lying on its back, working face up. No supports. |
 | `STL/gauge.stl` | 1 | Flat. The four holes will likely need clearing with a 1mm drill. |
 
-Also needed: two M3 screws about 10mm long. They go down through the holder into the top of the post and cut their own thread in the plastic.
+Also needed: two 3mm pins about 30mm long (dowel pins or M3 screws). Each jaw has one tight hole and one loose hole. Push a pin into the tight hole of each jaw; it slides in the loose hole of the other.
 
 ## How to use it
 
-1. Set both sliders on the rails and screw the holder to the post.
-2. Pull the sliders about 4.5mm apart.
-3. Slide an LED into the holder from the open end, legs in the slot, until it stops. Either way round is fine.
-4. Pinch the two sliders together until they stop.
-5. Pull them apart, slide the LED out, and check that it drops into the gauge.
+1. Open the jaws about 4.5mm.
+2. Drop an LED in from above, legs down, between the two guide walls. Either way round is fine.
+3. Squeeze until the jaws touch.
+4. Open, lift the LED out, and check that it drops into the gauge.
 
 ## What to measure before trusting it
 
 - Leg thickness, leg length, flange diameter, flange thickness and body diameter of a real LED, with calipers. Put the numbers into the parameters at the top of `src/lead_bender.py`.
-- Whether the legs have wider stop bumps near the body. The slot in the holder assumes they do not.
+- Whether the legs have wider stop bumps near the body. The groove assumes they do not.
+- Whether the flange has a flat. If it does, the LED can sit up to about 0.4mm off-centre between the guide walls.
 
 ## What the first prints should tell us
 
-- **The leg slot.** It is 0.7mm wide for a 0.5mm leg, in a plate 1mm thick. It is the finest feature in the jig and may print closed, or the plate may flex. If so, raise `straight_below_body`, which thickens the plate and makes the LED sit higher.
+- **Whether the LED seats at the end of the squeeze.** This is the weak point described above, and the main thing to find out. If it jams or the lip wears, the fallback is the fixed-holder version (see below).
 - **Spring-back.** The tool bends 0.3mm past 1.27mm (`overbend`). If legs come out short of the gauge holes, raise it; if past, lower it.
-- **Whether the fingers print.** They are 0.9mm wide with 0.37mm gaps to the other slider's fingers. If they fuse or break, try a resin print before changing the design.
-- **Whether legs slide off the fingers.** The finger faces are flat, so nothing centres a leg on its finger. The holder's slot, and the other slider's fingers acting as side walls, limit how far it can slide. Wider fingers (`land_width`) hold the leg better but leave less room between the sliders' fingers. Print pairs at 1.0mm and 1.1mm as well as 0.9mm and compare:
+- **Whether the fingers print.** They are 0.9mm wide with 0.37mm gaps to the other jaw's fingers. If they fuse or break, try a resin print before changing the design.
+- **Whether legs slide off the fingers.** The finger faces are flat, so nothing centres a leg on its finger. The guide walls, and the other jaw's fingers acting as side walls, limit how far it can slide. Wider fingers (`land_width`) hold the leg better but leave less room between the jaws' fingers. Print pairs at 1.0mm and 1.1mm as well as 0.9mm and compare:
 
   | Finger width | Gap to neighbouring finger | Worst case still on the finger (of a 0.5mm leg) |
   |---|---|---|
   | 0.9mm (default) | 0.37mm | 0.13mm |
   | 1.0mm | 0.27mm | 0.23mm |
   | 1.1mm | 0.17mm | 0.33mm |
-- **Whether the sliders tip.** They are tall (about 32mm) and run on low rails. If they rock when pinched, they need a taller guide.
-- **Hold-down play.** The lip leaves about 0.2mm of up-and-down play above the flange. That number depends on the real flange thickness.
-- **Wear.** How many LEDs the printed fingers and slot last.
+- **Hold-down play.** The lip leaves about 0.2mm of up-and-down play above the flange when closed. That number depends on the real flange thickness.
+- **Wear.** How many LEDs the printed fingers and lip last.
 
 ## Rebuild and check
 
@@ -62,13 +66,13 @@ Uses the `cad` tool (text-to-cad, build123d).
 
 ```bash
 cad run jig/lead-bender/src/lead_bender.py         # build the models
-cad run jig/lead-bender/src/check_lead_bender.py   # 19 geometry checks
+cad run jig/lead-bender/src/check_lead_bender.py   # 18 geometry checks
 ```
 
-The checks cover: no two jig parts collide with the sliders open or closed, bent legs fit the closed jig with clearance, an LED with straight legs slides in from the open end without hitting anything, the holder stops an LED that is lifted, pushed past its stop or pushed sideways, bent legs pass the gauge, and the hole pattern fits the v3 board's 6.35mm LED grid with 1.8mm pads. Two are deliberate failures (unbent legs must collide) to prove the checks can fail.
+The checks cover: closed jaws do not collide, bent legs and the LED body fit the closed jaws, an LED with straight legs drops into the open jaws from above, the open jaws stop an LED shifted 0.3mm along the row, the closed jaws stop an LED lifted 0.3mm, bent legs pass the gauge, and the hole pattern fits the v3 board's 6.35mm LED grid with 1.8mm pads. Two are deliberate failures (unbent legs must collide) to prove the checks can fail.
 
-They do not cover: anything about how the metal actually bends, print tolerances, or how the jig feels in the hand.
+They do not cover: anything about how the metal actually bends, what happens to the LED part-way through the squeeze, or print tolerances.
 
-## Earlier version
+## Fallback: fixed-holder version
 
-The first version (two identical jaws on guide pins, LED dropped in from above) is in this branch's history. It was replaced because nothing held the LED down or in line while the jaws closed.
+Commit `810f4b5` on this branch has a different design: the LED slides sideways into a fixed plate that holds it for the whole squeeze, with two sliders under the plate and a tray. It is four printed parts in place of two. Scotty preferred to try this two-jaw version first because it is simpler.

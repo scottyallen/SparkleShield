@@ -71,6 +71,12 @@ As built now:
 
 The straight section is the plate's thickness, 1mm. With a 1.6mm slope the LED sits about 2.6mm above the board. The two-jaw version described above is superseded; the stepped-face geometry is unchanged.
 
+## Second revision, same day: back to two jaws, with the holding built in
+
+Scotty asked why the holder could not be built into each half. It can, with one catch: features on a jaw only reach the LED at the end of the squeeze, after the fingers have started bending. He chose to try that first because it is the simpler tool. The fixed-holder version above stays in the branch history (commit `810f4b5`) as the fallback.
+
+As built now: two identical jaws on guide pins. Each has the fingers, half of a well with a lip over the flange, a groove for the top 1mm of the legs, and a guide wall that sticks out past its face to line the LED up while the jaws are open. The README describes it and the weak point to test.
+
 ## Left to the builder
 
 - CAD as a parametric script (Claude's call), files in the SparkleShield repo under `jig/lead-bender/`.

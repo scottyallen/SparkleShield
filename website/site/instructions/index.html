@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assembly and programming instructions - Sparkle Shield</title>
+  <meta name="description" content="Step-by-step instructions for soldering the Sparkle Shield kit, installing the Arduino library, running the first animation, and troubleshooting.">
+  <link rel="canonical" href="https://sparkleshield.com/instructions/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sparkle Shield">
+  <meta property="og:title" content="Assembly and programming instructions - Sparkle Shield">
+  <meta property="og:description" content="Step-by-step instructions for soldering the Sparkle Shield kit, installing the Arduino library, running the first animation, and troubleshooting.">
+  <meta property="og:url" content="https://sparkleshield.com/instructions/">
+  <meta property="og:image" content="https://sparkleshield.com/media/img-0718.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="683">
+  <meta property="og:image:alt" content="A Sparkle Shield on an Arduino with all 70 LEDs lit in a rainbow of colors">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="180x180">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="wordmark" href="/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.6" fill="#ff479f"/><circle cx="15" cy="5" r="3.6" fill="#ff474c"/><circle cx="25" cy="5" r="3.6" fill="#ff9447"/><circle cx="35" cy="5" r="3.6" fill="#ffe747"/><circle cx="45" cy="5" r="3.6" fill="#c4ff47"/><circle cx="55" cy="5" r="3.6" fill="#71ff47"/><circle cx="65" cy="5" r="3.6" fill="#47ff6f"/><circle cx="75" cy="5" r="3.6" fill="#47ffc2"/><circle cx="85" cy="5" r="3.6" fill="#47e8ff"/><circle cx="95" cy="5" r="3.6" fill="#4796ff"/><circle cx="5" cy="15" r="3.6" fill="#ff4789"/><circle cx="15" cy="15" r="3.6" fill="#ff5747"/><circle cx="25" cy="15" r="3.6" fill="#ffaa47"/><circle cx="35" cy="15" r="3.6" fill="#fffd47"/><circle cx="45" cy="15" r="3.6" fill="#aeff47"/><circle cx="55" cy="15" r="3.6" fill="#5bff47"/><circle cx="65" cy="15" r="3.6" fill="#47ff85"/><circle cx="75" cy="15" r="3.6" fill="#47ffd8"/><circle cx="85" cy="15" r="3.6" fill="#47d2ff"/><circle cx="95" cy="15" r="3.6" fill="#4780ff"/><circle cx="5" cy="25" r="3.6" fill="#ff4773"/><circle cx="15" cy="25" r="3.6" fill="#ff6d47"/><circle cx="25" cy="25" r="3.6" fill="#ffc047"/><circle cx="35" cy="25" r="3.6" fill="#eaff47"/><circle cx="45" cy="25" r="3.6" fill="#98ff47"/><circle cx="55" cy="25" r="3.6" fill="#47ff49"/><circle cx="65" cy="25" r="3.6" fill="#47ff9b"/><circle cx="75" cy="25" r="3.6" fill="#47ffee"/><circle cx="85" cy="25" r="3.6" fill="#47bcff"/><circle cx="95" cy="25" r="3.6" fill="#476aff"/><circle cx="5" cy="35" r="3.6" fill="#ff475d"/><circle cx="15" cy="35" r="3.6" fill="#ff8347"/><circle cx="25" cy="35" r="3.6" fill="#ffd647"/><circle cx="35" cy="35" r="3.6" fill="#d4ff47"/><circle cx="45" cy="35" r="3.6" fill="#82ff47"/><circle cx="55" cy="35" r="3.6" fill="#47ff5f"/><circle cx="65" cy="35" r="3.6" fill="#47ffb1"/><circle cx="75" cy="35" r="3.6" fill="#47f9ff"/><circle cx="85" cy="35" r="3.6" fill="#47a6ff"/><circle cx="95" cy="35" r="3.6" fill="#4754ff"/><circle cx="5" cy="45" r="3.6" fill="#ff4747"/><circle cx="15" cy="45" r="3.6" fill="#ff9a47"/><circle cx="25" cy="45" r="3.6" fill="#ffec47"/><circle cx="35" cy="45" r="3.6" fill="#beff47"/><circle cx="45" cy="45" r="3.6" fill="#6cff47"/><circle cx="55" cy="45" r="3.6" fill="#47ff75"/><circle cx="65" cy="45" r="3.6" fill="#47ffc7"/><circle cx="75" cy="45" r="3.6" fill="#47e3ff"/><circle cx="85" cy="45" r="3.6" fill="#4790ff"/><circle cx="95" cy="45" r="3.6" fill="#5047ff"/><circle cx="5" cy="55" r="3.6" fill="#ff5d47"/><circle cx="15" cy="55" r="3.6" fill="#ffb047"/><circle cx="25" cy="55" r="3.6" fill="#fbff47"/><circle cx="35" cy="55" r="3.6" fill="#a8ff47"/><circle cx="45" cy="55" r="3.6" fill="#56ff47"/><circle cx="55" cy="55" r="3.6" fill="#47ff8b"/><circle cx="65" cy="55" r="3.6" fill="#47ffdd"/><circle cx="75" cy="55" r="3.6" fill="#47cdff"/><circle cx="85" cy="55" r="3.6" fill="#477aff"/><circle cx="95" cy="55" r="3.6" fill="#6647ff"/><circle cx="5" cy="65" r="3.6" fill="#ff7347"/><circle cx="15" cy="65" r="3.6" fill="#ffc647"/><circle cx="25" cy="65" r="3.6" fill="#e5ff47"/><circle cx="35" cy="65" r="3.6" fill="#92ff47"/><circle cx="45" cy="65" r="3.6" fill="#47ff4e"/><circle cx="55" cy="65" r="3.6" fill="#47ffa1"/><circle cx="65" cy="65" r="3.6" fill="#47fff3"/><circle cx="75" cy="65" r="3.6" fill="#47b7ff"/><circle cx="85" cy="65" r="3.6" fill="#4764ff"/><circle cx="95" cy="65" r="3.6" fill="#7c47ff"/></svg>Sparkle Shield</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/instructions/" aria-current="page">Instructions</a></li>
+        <li><a href="/animation-editor/">Animation editor</a></li>
+        <li><a href="https://github.com/scottyallen/SparkleShield">GitHub</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main>
+<h1>Instructions</h1>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id='toc-heading'>On this page</h2>
+  <ol>
+    <li><a href="#introduction">Introduction</a></li>
+    <li><a href="#parts">Parts</a></li>
+    <li><a href="#tools">What tools/supplies do you need?</a></li>
+    <li><a href="#how-to-solder">How to solder</a></li>
+    <li><a href="#soldering-the-leds">Soldering the LEDs</a></li>
+    <li><a href="#fix-a-solder-bridge">How to fix a solder bridge</a></li>
+    <li><a href="#soldering-the-headers">Soldering the headers</a></li>
+    <li><a href="#programming">Programming your arduino</a></li>
+    <li><a href="#desoldering">Desoldering</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#external-power">External power (optional)</a></li>
+    <li><a href="#chaining">How to chain multiple together (optional)</a></li>
+  </ol>
+</nav>
+
+<h2 id="introduction">Introduction<a class="anchor" href="#introduction" aria-label="Link to this section">#</a></h2>
+<figure>
+  <a href="/media/img-0543.jpg"><img src="/media/img-0543-1600.jpg" width="1600" height="1067" alt="Finished Sparkle Shield on an Arduino, all 70 LEDs lit in a rainbow of colors" decoding="async"></a>
+</figure>
+<p>The Sparkle Shield is an add-on shield for Arduino that has 70 individually programmable full color LEDs arranged in a 7x10 matrix. It comes as an unassembled kit that you can solder yourself with a few basic tools.</p>
+<p>Most people spend around 2 to 3 hours soldering this kit, but it depends on your level of soldering experience.</p>
+
+<h2 id="parts">Parts<a class="anchor" href="#parts" aria-label="Link to this section">#</a></h2>
+<p>First, take a look at what's included in your kit, and make sure everything is there.  If you're missing something, send me an email at <a href="mailto:scotty@sparkleshield.com">scotty@sparkleshield.com</a>, and I'll do what I can to make things right.</p>
+<figure>
+  <a href="/media/dpp-0001.jpg"><img src="/media/dpp-0001.jpg" width="1024" height="823" alt="The kit laid out on a white table: the black circuit board, about 70 white LEDs, four black header sockets, a long strip of header pins and a small green screw terminal" loading="lazy" decoding="async"></a>
+</figure>
+<p>You should have:</p>
+<ul>
+  <li>70 LEDs</li>
+  <li>1 circuit board</li>
+  <li>1 40 pin header</li>
+  <li>1 ten pin header socket</li>
+  <li>2 eight pin header sockets</li>
+  <li>1 six pin header socket</li>
+  <li>1 screw terminal</li>
+</ul>
+
+<h2 id="tools">What tools/supplies do you need?<a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
+<figure>
+  <a href="/media/dpp-0002.jpg"><img src="/media/dpp-0002.jpg" width="1024" height="683" alt="Soldering tools: a soldering iron, an iron stand with a sponge, a reel of solder, an Arduino Uno with a blue USB cable, and a pair of snips" loading="lazy" decoding="async"></a>
+</figure>
+<ul>
+  <li>soldering iron</li>
+  <li>sponge to clean soldering iron</li>
+  <li>rosin core solder (60% tin/40% lead) - The solder joints for this kit need very little solder. If you add too much, it will creates connections where you don't want them. If you can find smaller diameter solder, that will make things easier, particularly if you're a beginner.</li>
+  <li>arduino uno and cable</li>
+  <li>snips</li>
+</ul>
+
+<h3 id="optional-tools">Optional:<a class="anchor" href="#optional-tools" aria-label="Link to this section">#</a></h3>
+<figure>
+  <a href="/media/dpp-0003.jpg"><img src="/media/dpp-0003.jpg" width="1024" height="683" alt="Optional tools: a desoldering pump, a multimeter with red and black probes, a handheld magnifier and a small spool of solder braid" loading="lazy" decoding="async"></a>
+</figure>
+<ul>
+  <li>desoldering pump</li>
+  <li>solder braid</li>
+  <li>multimeter (a cheap one is fine - you just need to be able to measure resistance)</li>
+  <li>board holder (I really like the panavise)</li>
+  <li>loupe</li>
+</ul>
+
+<h2 id="how-to-solder">How to solder<a class="anchor" href="#how-to-solder" aria-label="Link to this section">#</a></h2>
+<figure class="small">
+  <a href="https://mightyohm.com/files/soldercomic/FullSolderComic_EN.pdf"><img src="/media/soldering-is-easy-cover.png" width="500" height="632" alt="Cover of the comic book Soldering is Easy: Here's How to Do It, by Mitch Altman, Andie Nordgren and Jeff Keyzer" loading="lazy" decoding="async"></a>
+  <figcaption>Opens the comic book (PDF, 8 pages) on mightyohm.com.</figcaption>
+</figure>
+<p>If you've never soldered before, don't worry, you'll pick it up in no time.  <strong>Take a few minutes to read through Mitch Altman's <a href="https://mightyohm.com/files/soldercomic/FullSolderComic_EN.pdf" title="Soldering is Easy comic book">Soldering is Easy</a> comic book.</strong>  It's a great introduction, with lots of useful tips that will make assembling this kit more fun.</p>
+
+<h2 id="soldering-the-leds">Soldering the LEDs<a class="anchor" href="#soldering-the-leds" aria-label="Link to this section">#</a></h2>
+<figure class="small">
+  <a href="https://hyperboleandahalf.blogspot.com/2010/06/this-is-why-ill-never-be-adult.html"><img src="/media/solder-all-the-things.jpg" width="400" height="300" alt="Cartoon from Hyperbole and a Half of a figure raising a broom, captioned SOLDER ALL THE THINGS!" loading="lazy" decoding="async"></a>
+</figure>
+<p>First, you need to figure out which sides of the board are which. The top of the board says Sparkle Shield on it, and has the outlines of the leds. The bottom says "Solder all the things!"</p>
+<p>Top:</p>
+<figure>
+  <a href="/media/dpp-0004.jpg"><img src="/media/dpp-0004.jpg" width="983" height="823" alt="Top of the bare circuit board: rows of LED outlines, LED1 marked at the top right and LED10 at the top left, with Sparkle Shield printed at the bottom left" loading="lazy" decoding="async"></a>
+</figure>
+<p>Bottom:</p>
+<figure>
+  <a href="/media/dpp-0005.jpg"><img src="/media/dpp-0005.jpg" width="967" height="823" alt="Bottom of the bare circuit board, printed all over with Solder all the things! and http://sparkleshield.com" loading="lazy" decoding="async"></a>
+</figure>
+<p>You'll put the LEDs on top of the board, and solder the legs on the bottom.</p>
+<p>Next, have a quick look at one of the LEDs. It has two long legs and two short legs. It also has a flat side on the plastic. Direction matters with LEDs. If you put them in the wrong direction, they won't light up. I've also had problems with some in the past burning out or cracking when inserted backwards, but the ones I'm currently using shouldn't do that. So - make sure to check the direction - it's really important!</p>
+<figure>
+  <a href="/media/img-0314.jpg"><img src="/media/img-0314.jpg" width="1024" height="683" alt="Close-up of one LED held in tweezers, showing its four legs, two long and two short" loading="lazy" decoding="async"></a>
+</figure>
+<p>The correct direction to insert the LEDs is so that the flat side of the plastic matches the flat side on the LED outline on the top of the board. The flat side should also be the same side as the longer legs.</p>
+<figure>
+  <a href="/media/img-0330.jpg"><img src="/media/img-0330.jpg" width="1024" height="736" alt="One LED inserted in the LED1 position at the top right of the board, its flat side matching the flat side of the printed outline" loading="lazy" decoding="async"></a>
+</figure>
+<p>You may notice that the holes don't totally line up with the legs of the led. I spread the holes apart intentionally to make it easier to solder. The first version I made had them lined up perfectly, but it was really easy to have solder jump from one leg to another and create a short. This just means you have to work a bit harder to insert the leds the first time, but the soldering is much easier.</p>
+<p>So, go ahead and insert some LEDs into the board.Start at LED 1, and work your way down to LED 10. I like to place one row of leds, before I start to solder them. Double check you're inserting them the right direction as you go. <span class="placeholder">[photo of one led placed]</span> When you place them, push down to get the bottom of the led as close to the board as possible (you may have to use a reasonable amount of pressure).</p>
+<figure>
+  <a href="/media/img-0346.jpg"><img src="/media/img-0346.jpg" width="1024" height="683" alt="The first row of ten LEDs inserted and pushed down flat against the board, with their legs sticking out underneath" loading="lazy" decoding="async"></a>
+</figure>
+<p>Once you have the first row placed, I like to go through and make sure they're all as straight as possible. First, I solder one leg on each LED.</p>
+<figure>
+  <a href="/media/dpp-0006.jpg"><img src="/media/dpp-0006.jpg" width="1024" height="784" alt="Bottom of the board with the first row of LEDs in place and one leg of each LED soldered" loading="lazy" decoding="async"></a>
+</figure>
+<p>Then, I go along and reheat each leg with my soldering iron until the solder melts, while pushing down on the led, checking it's as straight vertical as possible.</p>
+<figure>
+  <a href="/media/img-0366.jpg"><img src="/media/img-0366.jpg" width="1024" height="683" alt="A finger pressing the row of LEDs down from the top while the soldering iron reheats a soldered leg underneath" loading="lazy" decoding="async"></a>
+</figure>
+<p>Finally, go back and solder all the remaining legs on each of the leds</p>
+<figure>
+  <a href="/media/img-0373.jpg"><img src="/media/img-0373.jpg" width="1024" height="683" alt="Bottom of the board with every leg of the first row of LEDs soldered, the legs not yet trimmed" loading="lazy" decoding="async"></a>
+</figure>
+<p>Lastly, I like to check I didn't make any mistakes before I move onto the next row. Recheck the LEDs are the correct direction. Then check your soldering, looking for anywhere where the solder jumped from one leg to the other, or one pad to the other.</p>
+<p><span class="placeholder">[photo of what a solder bridge looks like]</span></p>
+<p>You can do this with your bare eye, or a cheap magnifying glass or jewelers loupe if you prefer.</p>
+<p>If everything looks good, use your snips to cut the excess length off the legs, just above the solder.</p>
+<p>You can also check for shorts using a multimeter. I usually do this after I've cut the legs, since the long legs can sometimes touch causing shorts. Set your multimeter to measure resistance (ohms or the <span>Ω</span> symbol). Choose an led position on the board that you haven't put an led in yet. Put the multimeter probes in the middle two holes, which are the power and ground holes.</p>
+<figure>
+  <a href="/media/img-0386.jpg"><img src="/media/img-0386.jpg" width="1024" height="750" alt="Multimeter probes pushed into the middle two holes of an empty LED position, just below the finished first row" loading="lazy" decoding="async"></a>
+</figure>
+<p>Check the resistance - it should be above about 400 ohms. If it's zero, then you have a short somewhere, probably between the middle two legs of an LED. This is where I've had problems with shorts most commonly, and is the hardest problem to diagnose once you have the board completed. So, if you have a multimeter, it pays to use it to check for shorts after soldering each row.</p>
+<p>If everything looks good with your first row, go ahead and move on to the next row, until you've filled all the positions. Don't worry if you have a few extra LEDs - I usually include a few spares just in case you break or lose one.</p>
+<p>When you're done, your shield should look like this:</p>
+<figure>
+  <a href="/media/dpp-0008.jpg"><img src="/media/dpp-0008.jpg" width="1024" height="683" alt="Bottom of the fully soldered board, with every LED leg soldered and trimmed short" loading="lazy" decoding="async"></a>
+</figure>
+<figure>
+  <a href="/media/dpp-0007.jpg"><img src="/media/dpp-0007.jpg" width="1024" height="768" alt="Top of the fully soldered board, with all 70 LEDs standing straight in a 7 by 10 grid" loading="lazy" decoding="async"></a>
+</figure>
+
+<h2 id="fix-a-solder-bridge">How to fix a solder bridge if you create one<a class="anchor" href="#fix-a-solder-bridge" aria-label="Link to this section">#</a></h2>
+<p>If you created a short when you were soldering, don't worry, it's easy to fix! You'll need either some solder wick, or a desoldering pump. </p>
+
+<h2 id="soldering-the-headers">Soldering the headers<a class="anchor" href="#soldering-the-headers" aria-label="Link to this section">#</a></h2>
+<p>Once you've soldered all the LEDs, it's time to add the headers to connect the shield to your arduino. You have two choices - stackable headers that allow you plug in other things to your arduino while you're using your Sparkle Shield, and headers that aren't stackable, but are small and nonintrusive. If you just want to program animations on the LEDs, then you can use the nonstackable headers. If you want to use switches or other sensors with your Sparkle Shield, then it's probably better to use the stackable headers.</p>
+<p>Nonstackable headers:</p>
+<figure>
+  <a href="/media/dpp-0009.jpg"><img src="/media/dpp-0009.jpg" width="1024" height="658" alt="Nonstackable headers: a single long strip of 40 header pins" loading="lazy" decoding="async"></a>
+</figure>
+<p>Stackable headers:</p>
+<figure>
+  <a href="/media/dpp-0010.jpg"><img src="/media/dpp-0010.jpg" width="1024" height="683" alt="Stackable headers: four black header sockets with long legs, two with eight pins, one with ten and one with six" loading="lazy" decoding="async"></a>
+</figure>
+
+<h3 id="nonstackable-headers">Soldering the nonstackable headers<a class="anchor" href="#nonstackable-headers" aria-label="Link to this section">#</a></h3>
+<p>I've found the easiest way to get the headers straight and make sure they line up with your arduino is to insert them into the arduion first, and then put the shield on top to solder it. This makes sure they're already in the right place and straight before you solder anything. The long end goes down in to the arduino, and the short end sticks up through the shield with the LEDs facing up.  You can snap with your hand, or cut them using wire cutters to get them to the right length.</p>
+<figure>
+  <a href="/media/dpp-0011.jpg"><img src="/media/dpp-0011.jpg" width="1024" height="675" alt="An Arduino Uno with lengths of header pin pushed into its sockets, short ends pointing up" loading="lazy" decoding="async"></a>
+</figure>
+<figure>
+  <a href="/media/dpp-0012.jpg"><img src="/media/dpp-0012.jpg" width="1024" height="730" alt="The LED board sitting on the header pins on top of the Arduino, LEDs facing up, before any pins are soldered" loading="lazy" decoding="async"></a>
+</figure>
+<p>Next, solder 2 pins per header.  Make sure the bottom of the board doesn't touch the top of the silver usb connector on the arduino, or it will cause a short.  This might mean you need to lift the board up slightly before you solder any of the pins.</p>
+<p>Also, try not to keep your soldering iron on the pin too long, or you risk heating it up too much and melting the plastic on the header.</p>
+<p>Here's what it looks like when you're done:</p>
+<figure>
+  <a href="/media/dpp-0014.jpg"><img src="/media/dpp-0014.jpg" width="1024" height="685" alt="The finished Sparkle Shield seated on the Arduino with its headers soldered, LEDs unlit" loading="lazy" decoding="async"></a>
+</figure>
+
+<h2 id="programming">Programming your arduino<a class="anchor" href="#programming" aria-label="Link to this section">#</a></h2>
+<p>Ok - now it's time to getting your arduino talking to your computer, and program some animations.</p>
+<p>First, you need to download and setup the Arduino Software (IDE). There's a great Getting Started guide on the Arduino site for each major platform:</p>
+<ul>
+  <li><a href="https://docs.arduino.cc/software/ide-v1/tutorials/Windows">https://docs.arduino.cc/software/ide-v1/tutorials/Windows</a></li>
+  <li><a href="https://docs.arduino.cc/software/ide-v1/tutorials/macOS">https://docs.arduino.cc/software/ide-v1/tutorials/macOS</a></li>
+  <li><a href="https://docs.arduino.cc/software/ide-v1/tutorials/Linux">https://docs.arduino.cc/software/ide-v1/tutorials/Linux</a></li>
+</ul>
+<p>Follow the Getting Started guide first, before plugging your Sparkle Shield into your arduino, and make sure you can get the blink example to work. This makes sure your computer can talk to your arduino.</p>
+<p>Next, you should install the FastLED library.  This is the open source library we use to talk to the LEDs.</p>
+<ul>
+  <li>In the Arduino IDE, in the menus go to Sketch -&gt; Include Library -&gt; Manage Libraries...</li>
+  <li>Find FastLED in the list (or search for it using the search box in the upper right).</li>
+  <li>Click on it, and then click the Install button.</li>
+</ul>
+<p>Then you should download and install the Sparkle Shield library.</p>
+<ul>
+  <li>Download it from github: <a href="https://github.com/scottyallen/SparkleShield/raw/master/arduino/SparkleShield.zip">SparkleShield.zip</a>.</li>
+  <li>To install it, in the Arduino IDE menus, go to Sketch -&gt; Include Library -&gt; Add .ZIP Library...</li>
+  <li>Select the zip file you downloaded, and click the Choose button.</li>
+</ul>
+<p>Finally it's time to run your first animation:</p>
+<ul>
+  <li>Open one of the example animations. In the Arduino IDE menus, go to File -&gt; Examples -&gt; SparkleShield -&gt; FirstLight. This is a simple animation that lights up each led in sequence, and is a good first test.</li>
+  <li>Plug in your arduino to a usb port on your computer.</li>
+  <li>Click the Upload button in the blue toolbar (arrow pointed to the right). Or go to Sketch -&gt; Upload in the menus. This uploads the animation code to the arduino.</li>
+</ul>
+<p>From here, you can modify the code for this animation, or load other examples from the File -&gt; Examples -&gt; SparkleShield menu.</p>
+
+<h2 id="desoldering">Desoldering<a class="anchor" href="#desoldering" aria-label="Link to this section">#</a></h2>
+<p>If you made a mistake, have a bad LED, or put one in the wrong way, not to worry. There should be several extra LEDs in your kit. To remove the offending LED, you need to desolder it. Check out this great youtube video on desoldering<br>
+from Adafruit:</p>
+<div class="video wide">
+  <iframe src="https://www.youtube-nocookie.com/embed/N_dvf45hN6Y" title="Adafruit video on desoldering" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<p><a href="https://www.youtube.com/watch?v=N_dvf45hN6Y">Watch the desoldering video on YouTube</a></p>
+
+<h2 id="troubleshooting">Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<p>If you're having problems getting your shield to light up, don't worry - it's probably easy to fix!</p>
+<p>Here are some common problems:</p>
+<ul>
+  <li>
+    <p><strong>None of my leds light up</strong>. If the LEDs don't light up when you plug in your arduino, you might have several problems. First, check all the leds are facing the right direction. If they aren't, desolder them and turn them around the right way. Second, check all your solder joints. Are there any shorts? Are there any unsoldered pins? In particular, look at LED1. The LEDs are chained together, and LED1 is the one that connects directly to the data pin on the arduino.</p>
+  </li>
+  <li>
+    <p><strong>Some of my leds light up, but others don't.</strong> Usually this, is caused by a short or an unsoldered data pin. Check the solder joints right around the first LED to not light up. The LEDs are numbered in rows. The top row has LED1 and LED10 labeled. LED11 is below LED1.  Try reflowing any suspect solder joints by simply heating them up to remelt the solder, and then letting it cool again. Sometimes if solder joints don't get hot enough, they don't create a good electrical connection.</p>
+  </li>
+  <li>
+    <p><strong>I get errors when I try to program the arduino.</strong> Try testing the arduino by itself with the Sparkle Shield unplugged. Can you load the Blink example from the arduino standard examples (in the File &gt; Examples menu)? If you can't, check out the <a href="https://www.arduino.cc/en/Guide/Troubleshooting">Arduino troubleshooting guide</a> on the Arduino site.</p>
+  </li>
+  <li>
+    <p><strong>My computer says my USB port is drawing too much power.</strong> This is generally caused by one of two things. If you wrote your own animation that's really, really bright, then the leds could be trying to draw more power than the USB port can support. If this is the case, you can either use setBrightness in your setup() method to make your animation less bright, or you can hook up an external power supply to your Sparkle Shield. If you're still getting this error with one of the example animations in the Sparkle Shield library, then you probably have a short. Go back and check each of the solder joints for each of the leds. Look for anywhere that solder jumps between two legs or two pads, particularly the middle two legs of each led (they're the power and ground legs).</p>
+  </li>
+  <li>
+    <p><strong>Still having trouble?</strong> Email me at <a href="mailto:scotty@sparkleshield.com">scotty@sparkleshield.com</a>, and I'll do my best to help you. Please try and include photos of the bottom side of the board showing the solder joints, and of the top of the board when it's plugged into your arduino (and turned on), showing which LEDs are lighting up.</p>
+  </li>
+</ul>
+
+<h2 id="external-power">External power (optional)<a class="anchor" href="#external-power" aria-label="Link to this section">#</a></h2>
+<p>You have the option to use external power with your Sparkle Shield. If you do, it will allow you to run your LEDs at full, blinding brightness. No joke - they're really, really bright. If you prefer to use your Sparkle Shield without sunglasses, then you probably don't need external power. Just use setBrightness in your setup() method to lower the overall brightness. I've found that TODO is a reasonable maximum, but I often set it to 32 for a good mix of good, bright colors while not killing my eyes.</p>
+<p>If you do want to hook up external power, it's pretty straightforward. First, take a knife and cut the little trace in the Ext Power section on the top of the board. <span class="placeholder">[closeup photo of intact trace showing which one]</span> <span class="placeholder">[Action shot of cutting trace]</span> This disconnects the power from the arduino. If you don't do this, you could hurt your arduino when you hook up the external power. If you ever want to stop using external power, you can put a little glob of solder across the gap you cut. <span class="placeholder">[closeup photo of cut trace]</span></p>
+<p>Next, solder on the terminal block. <span class="placeholder">[board shot of mounted terminal block]</span></p>
+<p>Then, hook up the wires to your external power source. It should be 5v and TODO amps. The positive and negative sides are marked on the board. Make sure you double check the polarity - if you wire it backwards you could fry your Sparkle Shield and/or your arduino! <span class="placeholder">[shot of hooked up wires]</span></p>
+<p>Plug in your external power with the Sparkle Shield unplugged from the arduino. It should light up bright blue. If it doesn't, unplug it and double check your wiring.</p>
+
+<h2 id="chaining">How to chain multiple together (optional)<a class="anchor" href="#chaining" aria-label="Link to this section">#</a></h2>
+<p>If you have multiple Sparkle Shields, you can chain them together. Simply cut the trace near the hole labeled DI on the second board, and then wire DI on the second board to DO on the first board. If you ever want to use your shields independantly in the future, you can put a little glob of solder across the gap you cut.</p>
+  </main>
+  <footer class="site-footer">
+    <div class="inner">
+      <p>The Sparkle Shield was designed by Scotty Allen and sold as a kit in 2015 and 2016. It is open hardware.</p>
+      <p>Library, example sketches and board files: <a href="https://github.com/scottyallen/SparkleShield">github.com/scottyallen/SparkleShield</a></p>
+    </div>
+  </footer>
+</body>
+</html>

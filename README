@@ -7,3 +7,5 @@ PC/Mac/Linux) and the Sparkle Shield Arduino library.
 
 For more information and assembly and programming instructions, go to
 http://sparkleshield.com.
+
+The source of that website is in the website/ folder of this repository.

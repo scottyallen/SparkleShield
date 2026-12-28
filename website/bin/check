@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Check the static site in site/ before publishing.
+
+Fails (exit 1) if:
+  - an internal link, image, stylesheet or icon reference does not resolve to a file
+  - an <img> has no alt text, or no width/height attributes
+  - a page has no <title> (or an empty one)
+  - anything still points at shopify.com, myshopify.com or cdn.shopify
+  - a redirect target in _redirects or a sitemap URL does not resolve
+
+Files under the vendored directories in VENDORED (the copied Piskel editor)
+were not written for this site and are not scanned themselves, but links from
+our pages into them are still checked.
+
+Standard library only. Run from anywhere: bin/check [site-dir]
+"""
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else
+                       os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site'))
+SITE_ORIGIN = 'https://sparkleshield.com'
+BANNED = re.compile(r'shopify\.com|myshopify\.com|cdn\.shopify', re.I)
+TEXT_EXT = {'.html', '.css', '.xml', '.txt', '.svg', '.js', '.json'}
+URL_ATTRS = {'href', 'src', 'srcset', 'poster', 'data'}
+VENDORED = ('editor/',)  # relative to site/, with trailing slash
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.refs = []      # (tag, attr, value, line)
+        self.imgs = []      # (attrs dict, line)
+        self.ids = set()
+        self.in_title = False
+        self.title = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        line = self.getpos()[0]
+        if 'id' in a:
+            self.ids.add(a['id'])
+        if tag == 'img':
+            self.imgs.append((a, line))
+        if tag == 'title':
+            self.in_title = True
+            self.title = ''
+        for k, v in attrs:
+            if k in URL_ATTRS and v is not None:
+                if k == 'srcset':
+                    for part in v.split(','):
+                        part = part.strip().split(' ')[0]
+                        if part:
+                            self.refs.append((tag, k, part, line))
+                else:
+                    self.refs.append((tag, k, v, line))
+        if tag == 'meta' and a.get('property', '').startswith('og:') and a.get('content', '').startswith(SITE_ORIGIN):
+            self.refs.append((tag, 'content', a['content'], line))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == 'title':
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def resolve(path_part, from_file):
+    """Map a URL path to a file under ROOT, the way a static host would."""
+    path = unquote(path_part)
+    if path.startswith('/'):
+        target = os.path.join(ROOT, path.lstrip('/'))
+    else:
+        target = os.path.join(os.path.dirname(from_file), path)
+    target = os.path.normpath(target)
+    if not target.startswith(ROOT):
+        return None
+    if path.endswith('/') or os.path.isdir(target):
+        target = os.path.join(target, 'index.html')
+    if os.path.isfile(target):
+        return target
+    if os.path.isfile(target + '.html'):
+        return target + '.html'
+    return None
+
+
+def internal_path(value):
+    """Return the path part if value is an internal URL, else None."""
+    if value.startswith(SITE_ORIGIN):
+        value = value[len(SITE_ORIGIN):] or '/'
+    parts = urlsplit(value)
+    if parts.scheme or parts.netloc or value.startswith('//'):
+        return None
+    if value.startswith(('mailto:', 'tel:', 'data:', 'javascript:')):
+        return None
+    return parts
+
+
+def main():
+    errors = []
+    pages = {}
+    for dirpath, _, files in os.walk(ROOT):
+        for name in files:
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, ROOT)
+            if rel.replace(os.sep, '/').startswith(VENDORED):
+                continue
+            if os.path.splitext(name)[1].lower() in TEXT_EXT or name == '_redirects':
+                text = open(full, encoding='utf-8', errors='replace').read()
+                for i, line in enumerate(text.splitlines(), 1):
+                    if BANNED.search(line):
+                        errors.append(f'{rel}:{i}: refers to Shopify: {line.strip()[:120]}')
+            if name.endswith('.html'):
+                p = Page()
+                p.feed(open(full, encoding='utf-8').read())
+                pages[full] = p
+
+    for full, p in pages.items():
+        rel = os.path.relpath(full, ROOT)
+        if not (p.title or '').strip():
+            errors.append(f'{rel}: missing or empty <title>')
+        for a, line in p.imgs:
+            if not (a.get('alt') or '').strip():
+                errors.append(f'{rel}:{line}: <img src="{a.get("src")}"> has no alt text')
+            for dim in ('width', 'height'):
+                if not (a.get(dim) or '').strip().isdigit():
+                    errors.append(f'{rel}:{line}: <img src="{a.get("src")}"> has no {dim}')
+        for tag, attr, value, line in p.refs:
+            parts = internal_path(value)
+            if parts is None:
+                continue
+            if not parts.path:
+                target = full  # same-page fragment
+            else:
+                target = resolve(parts.path, full)
+                if target is None:
+                    errors.append(f'{rel}:{line}: <{tag} {attr}="{value}"> does not resolve to a file')
+                    continue
+            if parts.fragment and target.endswith('.html'):
+                tp = pages.get(target)
+                if tp is not None and parts.fragment not in tp.ids:
+                    errors.append(f'{rel}:{line}: <{tag} {attr}="{value}"> points at a missing #{parts.fragment}')
+
+    redirects = os.path.join(ROOT, '_redirects')
+    if os.path.isfile(redirects):
+        for i, line in enumerate(open(redirects), 1):
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            fields = line.split()
+            if len(fields) < 2 or resolve(fields[1], os.path.join(ROOT, 'index.html')) is None:
+                errors.append(f'_redirects:{i}: target does not resolve: {line}')
+
+    sitemap = os.path.join(ROOT, 'sitemap.xml')
+    if os.path.isfile(sitemap):
+        for loc in re.findall(r'<loc>(.*?)</loc>', open(sitemap).read()):
+            if not loc.startswith(SITE_ORIGIN + '/'):
+                errors.append(f'sitemap.xml: not an absolute {SITE_ORIGIN}/ URL: {loc}')
+            elif resolve(loc[len(SITE_ORIGIN):], os.path.join(ROOT, 'index.html')) is None:
+                errors.append(f'sitemap.xml: does not resolve: {loc}')
+
+    imgs = sum(len(p.imgs) for p in pages.values())
+    refs = sum(len(p.refs) for p in pages.values())
+    if errors:
+        print('\n'.join(errors))
+        print(f'\nFAIL: {len(errors)} problem(s) in {len(pages)} pages')
+        return 1
+    print(f'OK: {len(pages)} pages, {imgs} images, {refs} references checked in {ROOT}'
+          f' (vendored, not scanned: {", ".join(VENDORED)})')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

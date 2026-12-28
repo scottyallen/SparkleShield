@@ -1,0 +1,13 @@
+# Old Shopify store paths -> new pages (Cloudflare Pages _redirects format)
+/pages/instructions   /instructions/  301
+/pages/about-us       /about/         301
+/pages/contact        /contact/       301
+/pages/frontpage      /               301
+/collections          /               301
+/collections/*        /               301
+/products             /               301
+/products/*           /               301
+/blogs                /               301
+/blogs/*              /               301
+/cart                 /               301
+/cart/*               /               301

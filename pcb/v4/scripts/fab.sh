@@ -1,7 +1,9 @@
 #!/bin/bash
-# Fab outputs, renders and plots for pcb/v4 (headless kicad-cli only).
+# Fab outputs, renders and plots for pcb/v4, or pcb/$SS_VARIANT (headless kicad-cli only).
 set -euo pipefail
-cd "$(dirname "$0")/.."
+SCRIPTS=$(cd "$(dirname "$0")" && pwd)
+SS_VARIANT=${SS_VARIANT:-v4}
+cd "$SCRIPTS/../../$SS_VARIANT"
 quiet() { grep -v -i -e fontconfig -e wxApp || true; }
 PCB=SparkleShield.kicad_pcb
 SCH=SparkleShield.kicad_sch
@@ -11,7 +13,7 @@ rm -rf fab && mkdir -p fab renders
 kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts \
   --use-drill-file-origin -o fab/ $PCB 2>&1 | quiet
 kicad-cli pcb export drill --format excellon --excellon-units mm --generate-map --map-format pdf -o fab/ $PCB 2>&1 | quiet
-(cd fab && zip -q -r ../SparkleShield-v4-gerbers.zip . && mv ../SparkleShield-v4-gerbers.zip .)
+(cd fab && zip -q -r ../SparkleShield-$SS_VARIANT-gerbers.zip . && mv ../SparkleShield-$SS_VARIANT-gerbers.zip .)
 
 # BOM (grouped by value + footprint; solder jumpers are excluded in the schematic).
 kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},Datasheet' \
@@ -36,6 +38,10 @@ for side in front back; do
   mirror=$([ $side = back ] && echo --mirror || true)
   kicad-cli pcb export svg --layers $layers --mode-single $mirror --fit-page-to-board --exclude-drawing-sheet \
     -o renders/layout-$side.svg $PCB 2>&1 | quiet
+  # Board-only 2000 px image of the same layers, cropped to the outline.
+  kicad-cli pcb export svg --layers $layers --mode-single $mirror --page-size-mode 2 --exclude-drawing-sheet \
+    -o build/layout-$side-board.svg $PCB 2>&1 | quiet
+  rsvg-convert -w 2000 -b white -o renders/layout-$side.png build/layout-$side-board.svg
 done
 
 # 3D renders: every part carries a model (LEDs, caps, headers, terminal).

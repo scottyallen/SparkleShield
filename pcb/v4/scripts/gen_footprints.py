@@ -18,9 +18,11 @@ import xml.etree.ElementTree as ET
 
 from sexpr import Q, dump, find, find_all, parse
 
+import layout
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 V4 = os.path.dirname(HERE)
-OUT = os.path.join(V4, 'SparkleShield.pretty')
+OUT = os.path.join(layout.PROJ, 'SparkleShield.pretty')
 STOCK = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 V3_BRD = os.path.join(V4, '..', 'v3', 'APA106_uno_shield.brd')
 
@@ -33,6 +35,12 @@ PAD_OUTER = 4.0
 PAD_LEN = PAD_OUTER - PAD_INNER   # 1.88
 PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.06
 PAD_W = 0.82
+
+# The v3 Eagle package puts D8 3.81 mm from D7. A real Uno has 4.064 mm
+# (0.160 in) there (Arduino's board file, KiCad's Module:Arduino_UNO_R3), so the
+# whole D8..SCL header moves 0.254 mm further from D7 (toward the USB end).
+IOH_FIX = 4.064 - 3.81
+IOH_PADS = range(23, 33)        # D8, D9, ..., SDA, SCL
 
 
 _UID = [0]
@@ -163,7 +171,7 @@ def arduino_footprint():
           ['generator_version', Q('10.0')], ['layer', Q('F.Cu')],
           ['descr', Q('Arduino Uno R3 shield header pads at the positions of the Sparkle Shield v3 '
                       'Eagle package UNO_R3_SHIELD_NOLABELS. Origin = board bottom-left corner '
-                      '(Eagle origin). Pad numbers match the KiCad symbol MCU_Module:Arduino_UNO_R3.')],
+                      '(Eagle origin), except D8..SCL, moved 0.254 mm to the real Uno 4.064 mm D7-D8 gap. Pad numbers match the KiCad symbol MCU_Module:Arduino_UNO_R3.')],
           ['tags', Q('Arduino UNO R3 shield')],
           ['property', Q('Reference'), Q('REF**'), ['at', 28, -72, 0], ['layer', Q('F.Fab')], ['uuid', uid()],
            ['effects', ['font', ['size', 1, 1], ['thickness', 0.15]]]],
@@ -174,13 +182,15 @@ def arduino_footprint():
     W, H = 55.88, 69.85
     fp.append(['fp_rect', ['start', 0, -H], ['end', W, 0], stroke(0.1), ['fill', 'no'],
                ['layer', Q('F.Fab')], ['uuid', uid()]])
-    for x0, y0, x1, y1 in ((2.5, -64.8, 5.1, -17.7), (50.8, -64.8, 53.35, -26.6)):
+    for x0, y0, x1, y1 in ((2.5, -64.8, 5.1, -17.7 + IOH_FIX), (50.8, -64.8, 53.35, -26.6)):
         fp.append(['fp_rect', ['start', x0 - 0.5, y0 - 0.5], ['end', x1 + 0.5, y1 + 0.5], stroke(0.05),
                    ['fill', 'no'], ['layer', Q('F.CrtYd')], ['uuid', uid()]])
     for pad in pkg.findall('pad'):
         n = num[pad.get('name')]
         x = float(pad.get('x'))
         y = -float(pad.get('y'))
+        if n in IOH_PADS:
+            y += IOH_FIX
         shape = 'rect' if n in (1, 15) else 'circle'
         fp.append(['pad', Q(str(n)), 'thru_hole', shape, ['at', x, y], ['size', 1.88, 1.88],
                    ['drill', 1.016], ['layers', Q('*.Cu'), Q('*.Mask')], ['remove_unused_layers', 'no'],
@@ -191,6 +201,8 @@ def arduino_footprint():
             continue
         x = float(t.get('x'))
         y = -float(t.get('y'))
+        if x < 10 and y > -43:      # labels of the D8..SCL header
+            y += IOH_FIX
         fp.append(['fp_text', 'user', Q(t.text.strip()), ['at', x, y, 90], ['layer', Q('F.SilkS')],
                    ['uuid', uid()], ['effects', ['font', ['size', 0.9, 0.9], ['thickness', 0.15]]]])
     fp.append(['embedded_fonts', 'no'])
@@ -198,7 +210,7 @@ def arduino_footprint():
     # down out of the back toward the Arduino. Model origin = pin 1, pins run
     # along +y in footprint coordinates; 3D offsets use y-up, hence -y.
     hdr = '${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical.step'
-    for n, x, y_top in ((8, 3.81, 63.5), (10, 3.81, 41.91), (6, 52.07, 63.5), (8, 52.07, 45.72)):
+    for n, x, y_top in ((8, 3.81, 63.5), (10, 3.81, 41.91 - IOH_FIX), (6, 52.07, 63.5), (8, 52.07, 45.72)):
         fp.append(['model', Q(hdr % n), ['offset', ['xyz', x, y_top, -1.6]], ['scale', ['xyz', 1, 1, 1]],
                    ['rotate', ['xyz', 0, 180, 0]]])
     return name, fp

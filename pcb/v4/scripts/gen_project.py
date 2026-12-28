@@ -3,8 +3,10 @@ import json
 import os
 import uuid
 
+import layout
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'SparkleShield.kicad_pro')
+OUT = os.path.join(layout.PROJ, 'SparkleShield.kicad_pro')
 
 d = json.load(open(os.path.join(HERE, 'project_template.json')))
 d['meta']['filename'] = 'SparkleShield.kicad_pro'

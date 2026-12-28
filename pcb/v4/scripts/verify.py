@@ -4,13 +4,17 @@
    those nets holds exactly those two pads, D1 DIN reaches SJ2 + the DI pad and
    D70 DOUT reaches the DO pad. (DRC's "0 unconnected" proves the copper.)
 2. D1..D70 centres equal the v3 LED1..LED70 positions after
-   kicad = (X0 + eagle_x, Y0 + 69.85 - eagle_y).
+   kicad = (X0 + eagle_x, Y0 + 69.85 - eagle_y - GRID_SHIFT)
+   (GRID_SHIFT is 0 for the base v4 and 10.5 mm for v4-long).
 3. Clearance figures, measured on the real pad/via/cutout geometry:
    - minimum copper gap between pads of different nets (same copper layer)
    - minimum LED-pad-to-via gap (different net, and same net)
    - minimum web between adjacent LED cutouts
    - minimum cutout-to-board-edge distance
-Exits non-zero if a check fails.
+4. Uno keep-outs: plan-view distance from the Uno's USB-B shell and barrel
+   jack to every capacitor (pads and body) must be >= 1.0 mm in every variant;
+   in v4-long the same holds for every back-side pad and part body.
+Exits non-zero if a check fails. Run with SS_VARIANT=v4-long for the long board.
 """
 import math
 import os
@@ -19,11 +23,16 @@ import xml.etree.ElementTree as ET
 
 import pcbnew
 
+import layout
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROJ = os.path.abspath(os.path.join(HERE, '..'))
+PROJ = layout.PROJ
 BOARD = os.path.join(PROJ, 'SparkleShield.kicad_pcb')
-V3 = os.path.join(PROJ, '..', 'v3', 'APA106_uno_shield.brd')
+V3 = os.path.join(HERE, '..', '..', 'v3', 'APA106_uno_shield.brd')
 X0, Y0, W, H, R = 100.0, 50.0, 55.88, 69.85, 2.54
+S = layout.GRID_SHIFT
+T = -layout.BOARD_EXT
+print('variant %s: grid shift %.2f mm, board %.2f x %.2f mm' % (layout.NAME, S, W, H - T))
 
 board = pcbnew.LoadBoard(BOARD)
 fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
@@ -68,7 +77,7 @@ for el in root.iter('element'):
     if not (name.startswith('LED') and name[3:].isdigit()):
         continue
     n = int(name[3:])
-    want = (X0 + float(el.get('x')), Y0 + 69.85 - float(el.get('y')))
+    want = (X0 + float(el.get('x')), Y0 + 69.85 - float(el.get('y')) - S)
     got = fps['D%d' % n].GetPosition()
     worst = max(worst, math.hypot(pcbnew.ToMM(got.x) - want[0], pcbnew.ToMM(got.y) - want[1]))
 check(worst < 1e-4, 'D1..D70 at v3 LED1..LED70 positions (worst error %.6f mm)' % worst)
@@ -222,16 +231,76 @@ print('min web between adjacent LED cutouts: %.3f mm (D%d - D%d)' % (web[0], *we
 
 
 def edge_dist(x, y):
-    x, y = x - X0, y - Y0
+    x, y = x - X0, y - Y0 - T
+    h = H - T
     cx = min(max(x, R), W - R)
-    cy = min(max(y, R), H - R)
-    if (cx, cy) != (x, y) and (x < R or x > W - R) and (y < R or y > H - R):
+    cy = min(max(y, R), h - R)
+    if (cx, cy) != (x, y) and (x < R or x > W - R) and (y < R or y > h - R):
         return R - math.hypot(x - cx, y - cy)
-    return min(x, W - x, y, H - y)
+    return min(x, W - x, y, h - y)
 
 
 ed = min((edge_dist(*p), n) for n in cut for p in cut[n][1])
 print('min cutout-to-board-edge distance: %.3f mm (D%d)' % ed)
 check(web[0] > 0.5 and ed[0] > 0.5, 'cutout web and edge distance sane')
+
+
+# ---------------------------------------------------------------- 4. Uno keep-outs
+def inside(pt, P):
+    """Point in polygon (even-odd)."""
+    x, y = pt
+    c = False
+    for i in range(len(P)):
+        (x1, y1), (x2, y2) = P[i], P[(i + 1) % len(P)]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def plan_dist(A, B):
+    if inside(A[0], B) or inside(B[0], A):
+        return 0.0
+    return poly_dist(A, B)
+
+
+BODY = {'D': (3.2, 2.8), 'C': (3.2, 1.6)}   # LED and 1206 body outlines (3D models)
+
+
+def body_poly(fp):
+    w, h = BODY[fp.GetReference()[0]]
+    c = fp.GetPosition()
+    cx, cy = pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)
+    a = math.radians(fp.GetOrientationDegrees())
+    out = []
+    for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)):
+        # pcbnew orientation is counter-clockwise on screen (y down)
+        out.append((cx + x * math.cos(a) + y * math.sin(a), cy - x * math.sin(a) + y * math.cos(a)))
+    return out
+
+
+keepouts = {}
+for kname, (x0, y0, x1, y1) in (('USB-B shell', layout.USB_KEEPOUT), ('barrel jack', layout.JACK_KEEPOUT)):
+    keepouts[kname] = [(X0 + x0, Y0 + y0), (X0 + x1, Y0 + y0), (X0 + x1, Y0 + y1), (X0 + x0, Y0 + y1)]
+for kname, K in keepouts.items():
+    rows = []   # (distance, description, must-clear)
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        back = fp.IsFlipped()
+        if ref[0] in BODY and back:
+            rows.append((plan_dist(body_poly(fp), K), ref + ' body', ref[0] == 'C' or layout.LONG))
+        for p in fp.Pads():
+            if not p.IsOnLayer(pcbnew.B_Cu):
+                continue
+            for poly in pad_polys(p, pcbnew.B_Cu):
+                rows.append((plan_dist(poly, K), '%s pad %s' % (ref, p.GetNumber()),
+                             ref[0] == 'C' or layout.LONG))
+    over = sorted(set(d.split(' ')[0] for dist, d, _ in rows if dist == 0.0))
+    must = [r for r in rows if r[2]]
+    worst = min(must)
+    print('%s: parts with a pad or body over it: %s' % (kname, ', '.join(over) or 'none'))
+    print('   min plan-view margin, %s: %.3f mm (%s)' % ('all back parts' if layout.LONG else 'capacitors',
+                                                     worst[0], worst[1]))
+    check(worst[0] >= layout.KEEPOUT_MARGIN, '%s clear by >= %.1f mm (%s)' % (
+        kname, layout.KEEPOUT_MARGIN, 'every back pad and body' if layout.LONG else 'every capacitor'))
 
 sys.exit(1 if failures else 0)

@@ -19,8 +19,7 @@ from sexpr import Q, dump, find, find_all, load_lib_symbol
 import layout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V4 = os.path.dirname(HERE)
-OUT = os.path.join(V4, 'SparkleShield.kicad_sch')
+OUT = os.path.join(layout.PROJ, 'SparkleShield.kicad_sch')
 SYMLIB = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols/'
 PROJECT = 'SparkleShield'
 
@@ -158,7 +157,7 @@ class Sheet:
     def write(self, path):
         root = ['kicad_sch', ['version', '20260101'], ['generator', Q('eeschema')],
                 ['generator_version', Q('10.0')], ['uuid', SHEET_UUID], ['paper', Q('A3')],
-                ['title_block', ['title', Q('Sparkle Shield v4')], ['date', Q('2026-12-27')], ['rev', Q('v4')],
+                ['title_block', ['title', Q('Sparkle Shield ' + layout.LABEL)], ['date', Q('2026-12-27')], ['rev', Q('v4')],
                  ['company', Q('Scotty Allen - CC-BY-SA')],
                  ['comment', 1, Q('70 x SK6812MINI-E reverse-mount LEDs, 7 x 10 matrix, chain D1..D70')],
                  ['comment', 2, Q('Same netlist as v3: Arduino D6 -> SJ2 -> DI, Arduino 5V -> SJ1 -> VCC')]],

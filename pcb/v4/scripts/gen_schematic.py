@@ -198,7 +198,7 @@ def build(num_small):
         if n not in used:
             s.no_connect(*s.pin(A, jx, jy, n))
     s.text('Unused Arduino pins are marked no-connect.\nThe shield only uses 5V, GND and D6 (same as v3).',
-           jx - 25.4, jy + 40.64)
+           jx - 25.4, jy + 45.72)
 
     # ---------------- 5V jumper SJ1 -> VCC ----------------
     J = 'Jumper:SolderJumper_2_Bridged'
@@ -233,8 +233,10 @@ def build(num_small):
     cy = 187.96
     s.text('Shared decoupling: %d x 100nF at the ends of the LED columns, 1 x 10uF bulk near the power entry.'
            % num_small, 22.86, cy - 15.24)
+    per_row = 8
     for i in range(num_small + 1):
-        cx = 25.4 + i * 10.16
+        cx = 25.4 + (i % per_row) * 15.24
+        cy = 187.96 + (i // per_row) * 25.4
         ref = 'C%d' % (i + 1)
         val = '10uF' if i == num_small else '100nF'
         s.symbol(C, ref, val, cx, cy, FP['C'], fields_at=((cx + 2.54, cy - 1.27), (cx + 2.54, cy + 1.27)))

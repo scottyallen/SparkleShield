@@ -1,0 +1,8 @@
+.history/
+*-backups/
+*.lck
+~*
+fp-info-cache
+mcp-server.log
+*.kicad_prl
+__pycache__/

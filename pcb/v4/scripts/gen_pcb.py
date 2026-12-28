@@ -39,7 +39,7 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 # between the trace and the next column's holes. Filled in from the real
 # cutout once the first LED is placed.
 CHANNEL_DX = None
-TOP_RUN_Y = 3.25              # front horizontal from channel to the next column's top via
+TOP_RUN_Y = 3.4              # front horizontal from channel to the next column's top via
 BOT_RUN_Y = 66.55             # front horizontal from a column's bottom via to the channel
 # LED GND via, relative to the LED centre: just outside the GND pad's long side
 # (0.27 mm gap), as far from the next column's cutout as the front channel
@@ -236,11 +236,11 @@ for fp in (sj1, sj2):
 # between columns join up.
 caps = []
 for i, c in enumerate(range(1, 7)):
-    cap_x = COL_X[c] - 1.85
-    caps.append(('C%d' % (i + 1), (cap_x, 1.25), (-1, 0), (1.4, -0.3), (cap_x + 0.45, 3.15)))
+    cap_x = COL_X[c] - 2.1
+    caps.append(('C%d' % (i + 1), (cap_x, 1.25), (-1, 0), (1.4, -0.3), (cap_x + 0.7, 3.15)))
 for i, c in enumerate((0, 1, 2, 3, 4, 6)):
     cap_x = COL_X[c] + 2.1
-    caps.append(('C%d' % (i + 7), (cap_x, 68.6), (1, 0), (-1.4, 0.35), (cap_x - 0.25, 66.75)))
+    caps.append(('C%d' % (i + 7), (cap_x, 68.6), (1, 0), (-1.4, 0.35), (cap_x - 0.5, 66.75)))
 caps.append(('C13', (1.5, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
 caps.append(('C14', (1.5, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
 caps.append(('C15', (52.85, 45.6), (0, -1), (0, 1.4), None))   # named in the legend beside it
@@ -274,7 +274,7 @@ for c in range(6):
     n, m = c * 10 + 10, c * 10 + 11
     net = leds[n].FindPadByNumber('4').GetNet()
     cx, nx = COL_X[c], COL_X[c + 1]
-    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + 0.6, TOP_RUN_Y)
+    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + 0.45, TOP_RUN_Y)
     via(vb, net)
     via(vt, net)
     track([pad_pos(leds[n], '4'), vb], W_DATA, pcbnew.B_Cu, net)

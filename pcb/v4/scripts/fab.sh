@@ -1,0 +1,47 @@
+#!/bin/bash
+# Fab outputs, renders and plots for pcb/v4 (headless kicad-cli only).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+quiet() { grep -v -i -e fontconfig -e wxApp || true; }
+PCB=SparkleShield.kicad_pcb
+SCH=SparkleShield.kicad_sch
+rm -rf fab && mkdir -p fab renders
+
+# Gerbers + drill (JLCPCB: Protel extensions, excellon, mm), then one zip.
+kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts \
+  --use-drill-file-origin -o fab/ $PCB 2>&1 | quiet
+kicad-cli pcb export drill --format excellon --excellon-units mm --generate-map --map-format pdf -o fab/ $PCB 2>&1 | quiet
+(cd fab && zip -q -r ../SparkleShield-v4-gerbers.zip . && mv ../SparkleShield-v4-gerbers.zip .)
+
+# BOM (grouped by value + footprint; solder jumpers are excluded in the schematic).
+kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},Datasheet' \
+  --labels 'Refs,Value,Footprint,Qty,Datasheet' --group-by 'Value,Footprint' --ref-range-delimiter '' \
+  -o bom.csv $SCH 2>&1 | quiet
+
+# Schematic.
+kicad-cli sch export pdf -o renders/schematic.pdf $SCH 2>&1 | quiet
+kicad-cli sch export svg -o renders/ $SCH 2>&1 | quiet
+
+# 1:1 fit test: the back is where everything is soldered, viewed from the back.
+kicad-cli pcb export pdf --layers B.Cu,B.Silkscreen,Edge.Cuts --mode-single --mirror --include-border-title \
+  -o fit-test.pdf $PCB 2>&1 | quiet
+
+# 2D layout plots (copper + silkscreen + edge cuts); back plot mirrored = viewed from the back.
+kicad-cli pcb export pdf --layers F.Cu,F.Silkscreen,Edge.Cuts --mode-single --include-border-title \
+  -o renders/layout-front.pdf $PCB 2>&1 | quiet
+kicad-cli pcb export pdf --layers B.Cu,B.Silkscreen,Edge.Cuts --mode-single --mirror --include-border-title \
+  -o renders/layout-back.pdf $PCB 2>&1 | quiet
+for side in front back; do
+  layers=$([ $side = front ] && echo F.Cu,F.Silkscreen,Edge.Cuts || echo B.Cu,B.Silkscreen,Edge.Cuts)
+  mirror=$([ $side = back ] && echo --mirror || true)
+  kicad-cli pcb export svg --layers $layers --mode-single $mirror --fit-page-to-board --exclude-drawing-sheet \
+    -o renders/layout-$side.svg $PCB 2>&1 | quiet
+done
+
+# 3D renders: every part carries a model (LEDs, caps, headers, terminal).
+r() { nice kicad-cli pcb render --quality high "$@" $PCB 2>&1 | grep -i -e error -e fail || true; }
+r --side top -w 1600 -h 1200 -o renders/top-3d.png
+r --side bottom -w 1600 -h 1200 -o renders/bottom-3d.png
+r --side top --perspective --rotate '-35,0,25' --zoom 0.9 -w 1800 -h 1350 -o renders/perspective-front.png
+r --side bottom --perspective --rotate '30,0,-20' --zoom 0.72 -w 1800 -h 1350 -o renders/perspective-back.png
+ls fab renders

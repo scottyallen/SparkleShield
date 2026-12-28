@@ -59,6 +59,18 @@ Resulting hole pattern, relative to the LED centre: legs at -1.905, -0.635, +0.6
 - The v3 grid is 6.35mm in both directions (read from `pcb/v3/APA106_uno_shield.brd`). The zigzag with 1.8mm pads leaves about 1.8mm between pads of neighbouring LEDs, so it fits the existing 7x10 grid.
 - The v3 footprint already spread and staggered the legs slightly (0.3mm stagger). This is the same idea taken much further.
 
+## Revision, later the same day: fixed holder plate
+
+Scotty pointed out that the LED could still move up and down, and he was right: nothing held it down, and the sloped finger faces push the legs upward as the jaws close. He chose a fixed holder over holding the LED down with a finger, and a 1mm straight section over 2mm.
+
+As built now:
+
+- **Holder plate (fixed).** The LED slides in sideways. A lip over the flange holds it down, a slot grips the top 1mm of the legs, and the slot's end sets the LED's position along the row. The plate's underside is where the bend starts.
+- **Two identical sliders** under the plate carry the stepped faces described above.
+- **Tray** with rails, a centre stop both sliders close against, and a post the holder screws to.
+
+The straight section is the plate's thickness, 1mm. With a 1.6mm slope the LED sits about 2.6mm above the board. The two-jaw version described above is superseded; the stepped-face geometry is unchanged.
+
 ## Left to the builder
 
 - CAD as a parametric script (Claude's call), files in the SparkleShield repo under `jig/lead-bender/`.

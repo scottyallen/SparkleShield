@@ -33,38 +33,50 @@ def check(name, ok, detail):
 
 
 def main():
-    jaw_a = lb.jaw_working()
-    jaw_b = bd.Rot(0, 0, 180) * lb.jaw_working()
-    jaws = (jaw_a, jaw_b)
+    closed = lb.sliders(0.0)
+    opened = lb.sliders(lb.OPEN_GAP)
+    holder = lb.holder_working()
+    tray = lb.tray_working()
+    fixed = {"holder": holder, "tray": tray}
     tool_jog = lb.JOG + lb.OVERBEND
     formed = [lb.formed_leg(i, tool_jog) for i in range(4)]
     straight = [lb.straight_leg(i) for i in range(4)]
+    led = lb.led_body()
 
-    overlap = shared(jaw_a, jaw_b)
-    check("closed jaws do not collide", overlap < TOL, f"{overlap:.5f} mm^3 shared")
+    for label, pair in (("closed", closed), ("open", opened)):
+        parts = {"slider_a": pair[0], "slider_b": pair[1], **fixed}
+        worst = max(shared(parts[m], parts[n]) for m, n in itertools.combinations(parts, 2))
+        check(f"jig parts do not collide, sliders {label}", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
-    worst = max(shared(jaw, leg) for jaw in jaws for leg in formed)
-    check("formed legs fit the closed jaws", worst < TOL, f"worst overlap {worst:.5f} mm^3")
+    tool = [*closed, holder, tray]
+    worst = max(shared(part, leg) for part in tool for leg in formed)
+    check("formed legs fit the closed jig", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
-    worst = max(shared(jaw, lb.led_body()) for jaw in jaws)
-    check("LED body fits the closed well", worst < TOL, f"worst overlap {worst:.5f} mm^3")
+    # Planted fault: unbent legs must NOT fit the closed sliders, or the check above proves nothing.
+    planted = sum(shared(part, leg) for part in closed for leg in straight)
+    check("unbent legs collide with closed sliders", planted > 0.5, f"{planted:.2f} mm^3 shared")
 
-    # Planted fault: unbent legs must NOT fit the closed jaws, or the check above proves nothing.
-    planted = sum(shared(jaw, leg) for jaw in jaws for leg in straight)
-    check("unbent legs collide with closed jaws", planted > 0.5, f"{planted:.2f} mm^3 shared")
-
-    gap = min(jaw.distance_to(leg) for jaw in jaws for leg in formed)
+    gap = min(part.distance_to(leg) for part in closed for leg in formed)
     want = lb.LEG_CLEAR / 2
     check("clearance around a formed leg", gap >= want - 1e-3, f"{gap:.3f} mm, want {want:.3f} mm")
 
-    open_a = bd.Pos(0, lb.OPEN_GAP / 2, 0) * jaw_a
-    open_b = bd.Pos(0, -lb.OPEN_GAP / 2, 0) * jaw_b
-    loading = [*straight, lb.led_body()]
-    worst = max(shared(jaw, part) for jaw in (open_a, open_b) for part in loading)
-    check("LED with straight legs drops into the open jaws", worst < TOL, f"worst overlap {worst:.5f} mm^3")
+    loaded = bd.Compound(children=[*straight, led])
+    loading = [*opened, holder, tray]
+    for slide in (0.0, -2.0, -5.0, -9.0, -14.0):
+        moved = bd.Pos(slide, 0, 0) * loaded
+        worst = max(shared(part, moved) for part in loading)
+        check(f"LED slides in freely, {-slide:.0f} mm from home", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
-    room = min(jaw.distance_to(leg) for jaw in (open_a, open_b) for leg in straight)
+    room = min(part.distance_to(leg) for part in opened for leg in straight)
     check("room around straight legs when open", room >= 0.5, f"{room:.2f} mm")
+
+    # The holder must actually hold: lifted, pushed past home, or pushed sideways, the LED hits it.
+    for name, move in (("lifted 0.3 mm", (0, 0, 0.3)), ("pushed 0.3 mm past home", (0.3, 0, 0)), ("pushed 0.5 mm sideways", (0, 0.5, 0))):
+        hit = shared(holder, bd.Pos(*move) * loaded)
+        check(f"holder stops an LED {name}", hit > 1e-3, f"{hit:.3f} mm^3 shared")
+
+    standoff = lb.STRAIGHT + lb.JOG_LEN
+    check("LED height above the board", standoff <= 3.0, f"{standoff:.1f} mm")
 
     plate = bd.Pos(0, 0, -8) * lb.gauge_plate()
     nominal = [lb.formed_leg(i, lb.JOG) for i in range(4)]

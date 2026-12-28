@@ -24,12 +24,14 @@ OUT = os.path.join(V4, 'SparkleShield.pretty')
 STOCK = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 V3_BRD = os.path.join(V4, '..', 'v3', 'APA106_uno_shield.brd')
 
-# Hand-solder pad geometry: inner edge unchanged from stock (2.725 - 1.35/2),
-# outer edge pushed out to 4.0 mm from the centre.
-PAD_INNER = 2.725 - 1.35 / 2      # 2.05
+# Hand-solder pad geometry: outer edge pushed out to 4.0 mm from the centre.
+# The stock inner edge (2.725 - 1.35/2 = 2.05) sits only 0.306 mm from the
+# cutout's corner-relief arcs (0.256 mm once KiCad counts the 0.1 mm edge
+# line), under the 0.3 mm copper-to-cutout rule, so it moves out 0.07 mm.
+PAD_INNER = 2.12
 PAD_OUTER = 4.0
-PAD_LEN = PAD_OUTER - PAD_INNER   # 1.95
-PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.025
+PAD_LEN = PAD_OUTER - PAD_INNER   # 1.88
+PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.06
 PAD_W = 0.82
 
 
@@ -107,7 +109,7 @@ def led_footprint():
         if head in ('fp_line', 'fp_poly') and layer == 'F.SilkS':
             continue  # replaced below
         if head == 'fp_rect' and layer == 'F.CrtYd':
-            out.append(['fp_rect', ['start', -4.25, -1.9], ['end', 4.25, 1.9], stroke(0.05),
+            out.append(['fp_rect', ['start', -4.05, -1.65], ['end', 4.05, 1.65], stroke(0.05),
                         ['fill', 'no'], ['layer', Q('F.CrtYd')], ['uuid', uid()]])
             continue
         if head == 'pad':
@@ -124,19 +126,22 @@ def led_footprint():
         out.append(x)
 
     # Silkscreen: two long lines outside the pad rows plus a GND-corner mark.
-    # Pad 1 (VSS/GND) is at (-3.025, +0.75).
+    # Pad 1 (VSS/GND) is at (-3.05, +0.75). The lines run along the long sides
+    # of the cutout only, so they stay off the pads and the neighbouring LEDs.
+    # A filled dot outside the pad-1 side, at its GND end, marks the corner where
+    # the part has its chamfered body corner and cut GND lead (a chamfer drawn
+    # on the outline itself would sit too close to the cutout to print).
     silk = [
-        line(-4.2, -1.875, 4.2, -1.875, 'F.SilkS'),
-        line(-3.7, 1.875, 4.2, 1.875, 'F.SilkS'),
-        line(-4.2, 1.375, -3.7, 1.875, 'F.SilkS'),   # chamfer at the GND corner
-        circle(-3.0, 2.45, 0.3, 'F.SilkS', w=0.1),    # dot next to the GND pad
+        line(-1.9, -1.875, 1.9, -1.875, 'F.SilkS'),
+        line(-1.9, 1.875, 1.9, 1.875, 'F.SilkS'),
+        circle(-1.0, 2.4, 0.25, 'F.SilkS', w=0.1, fill='yes'),    # dot on the GND side
     ]
     # Pin-function labels on the fab layer (not fabricated).
     fab = [
-        text('fp_text', 'G', -3.025, 0.75, 'F.Fab', size=0.5, thick=0.08),
-        text('fp_text', 'I', -3.025, -0.75, 'F.Fab', size=0.5, thick=0.08),
-        text('fp_text', 'V', 3.025, -0.75, 'F.Fab', size=0.5, thick=0.08),
-        text('fp_text', 'O', 3.025, 0.75, 'F.Fab', size=0.5, thick=0.08),
+        text('fp_text', 'G', -PAD_CX, 0.75, 'F.Fab', size=0.5, thick=0.08),
+        text('fp_text', 'I', -PAD_CX, -0.75, 'F.Fab', size=0.5, thick=0.08),
+        text('fp_text', 'V', PAD_CX, -0.75, 'F.Fab', size=0.5, thick=0.08),
+        text('fp_text', 'O', PAD_CX, 0.75, 'F.Fab', size=0.5, thick=0.08),
     ]
     idx = next(i for i, x in enumerate(out) if isinstance(x, list) and x[0] == 'pad')
     out[idx:idx] = silk + fab
@@ -202,11 +207,13 @@ def arduino_footprint():
 def terminal_footprint():
     """2-pos 2.54 mm horizontal screw terminal without locating pegs.
 
-    Pad geometry of TerminalBlock_TE_282834-2 (2.1 mm pads, 1.1 mm drill, no
-    pegs). Pad numbers are swapped (pad 1 at x=2.54) so that, rotated 90 deg with
-    the wire entries facing the board edge, pin 1 (+5V) sits above pin 2 (GND)
-    exactly like v3. The TE model is not installed, so the outline and 3D model
-    are the Phoenix MPT-0,5-2-2.54, the same size class.
+    The stock Phoenix MPT-0,5-2-2.54 footprint (outline and 3D model; the TE
+    282834-2 model is not installed) with its two NPTH locating pegs removed,
+    because on this board they would land beyond the right edge, and 2.1 mm
+    pads like the TE 282834-2. Pin numbering is stock (pin 1 at the origin).
+    Placed at 270 deg, the wire entries (stock -y side) face the right board
+    edge and the body overhangs it, so silk beyond fp y = -1.3 (off the board)
+    is dropped or clipped.
     """
     src = os.path.join(STOCK, 'TerminalBlock_Phoenix.pretty',
                        'TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal.kicad_mod')
@@ -214,11 +221,12 @@ def terminal_footprint():
         fp = parse(f.read())
     name = 'TerminalBlock_1x02_P2.54mm_Horizontal_NoPegs'
     fp[1] = Q(name)
+    clip = -1.3
     out = []
     for x in fp:
         if isinstance(x, list) and x[0] == 'descr':
-            out.append(['descr', Q('2-pos 2.54 mm horizontal screw terminal, no locating pegs, pads like TE 282834-2, '
-                                   'pin 1 at x=2.54. Outline and 3D model: Phoenix MPT-0,5-2-2.54.')])
+            out.append(['descr', Q('2-pos 2.54 mm horizontal screw terminal, no locating pegs, 2.1 mm pads. '
+                                   'Outline and 3D model: Phoenix MPT-0,5-2-2.54.')])
         elif isinstance(x, list) and x[0] == 'property' and x[1] == 'Value':
             p = copy.deepcopy(x)
             p[2] = Q(name)
@@ -227,19 +235,18 @@ def terminal_footprint():
             if x[1] == '':
                 continue  # drop NPTH pegs
             p = copy.deepcopy(x)
-            at = find(p, 'at')
-            if float(at[1]) == 0:
-                p[1] = Q('2')
-                p[3] = 'circle'
-                p[:] = [y for y in p if not (isinstance(y, list) and y[0] == 'roundrect_rratio')]
-            else:
-                p[1] = Q('1')
-                p[3] = 'roundrect'
-                p.insert(6, ['roundrect_rratio', 0.12])
             find(p, 'size')[1:] = [2.1, 2.1]
             out.append(p)
+        elif isinstance(x, list) and x[0] == 'fp_line' and find(x, 'layer')[1] == 'F.SilkS':
+            st, en = find(x, 'start'), find(x, 'end')
+            if float(st[2]) < clip and float(en[2]) < clip:
+                continue
+            p = copy.deepcopy(x)
+            for pt in (find(p, 'start'), find(p, 'end')):
+                pt[2] = max(float(pt[2]), clip)
+            out.append(p)
         elif isinstance(x, list) and x[0] == 'fp_poly' and find(x, 'layer')[1] == 'F.SilkS':
-            continue  # stock pin-1 arrow points at the wrong pad now
+            continue  # stock arrow points off the board edge
         else:
             out.append(x)
     return name, out

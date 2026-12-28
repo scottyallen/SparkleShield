@@ -203,7 +203,7 @@ def build(num_small):
     # ---------------- 5V jumper SJ1 -> VCC ----------------
     J = 'Jumper:SolderJumper_2_Bridged'
     sx, sy = 83.82, 60.96
-    s.symbol(J, 'SJ1', 'SolderJumper_NC', sx, sy, FP['SJ'], fields_at=((sx - 3.81, sy - 5.08), (sx - 6.35, sy + 3.81)),
+    s.symbol(J, 'SJ1', 'SolderJumper_NC', sx, sy, FP['SJ'], fields_at=((sx - 3.81, sy - 5.08), (sx - 6.35, sy + 3.81)), in_bom=False,
              extra_props={'Note': 'Normally closed (copper bridge). Cut to disconnect Arduino 5V from the LEDs.'})
     a = s.pin(J, sx, sy, '1')
     b = s.pin(J, sx, sy, '2')
@@ -281,7 +281,7 @@ def build(num_small):
                      fields_at=((jxp - 1.27, din[1] - 6.35), (jxp - 1.27, din[1] - 4.445)))
             sj2x = jxp - 7.62 - 5.08
             s.symbol(J, 'SJ2', 'SolderJumper_NC', sj2x, din[1], FP['SJ'],
-                     fields_at=((sj2x - 3.81, din[1] - 5.08), (sj2x - 6.35, din[1] + 3.81)),
+                     fields_at=((sj2x - 3.81, din[1] - 5.08), (sj2x - 6.35, din[1] + 3.81)), in_bom=False,
                      extra_props={'Note': 'Normally closed (copper bridge). Cut to disconnect Arduino D6.'})
             sb = s.pin(J, sj2x, din[1], '2')
             sa = s.pin(J, sj2x, din[1], '1')

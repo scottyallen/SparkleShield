@@ -40,12 +40,15 @@ With standard male headers the shield's underside sits 11.04 mm above the Uno's 
 | DRC (`--schematic-parity --severity-all`) | 0 violations, 0 unconnected, 0 parity issues |
 | `verify.py` (chain, nets, LED positions = v3 + 10.5 mm shift, clearances, keep-outs) | all pass |
 | Parts or back pads over the USB-B shell | none; nearest is D20/D30 pad 4 at 3.88 mm, nearest body D20/D30 at 4.59 mm |
-| Parts or back pads over the barrel jack | no back-side part; nearest is D70 pad 4 at 1.20 mm and D70's body at 1.91 mm. JP1's body is on the front and overhangs it in plan view, as on v4. Only JP1's pins reach below the shield, 1.72 mm (pad edge) to the side of the jack |
+| Parts or back pads over the barrel jack | no back-side part; nearest is D70 pad 4 at 1.20 mm and D70's body at 1.91 mm. JP1's body is on the front and overhangs it in plan view, as on v4, but that body sits above the shield |
+| Through-hole joints below the shield (pins, solder, wire ends) | JP1's pins (1.9 mm below the shield) are 3.62 mm from the barrel jack solid. Every through-hole pad is also modelled as a cylinder of the full pad diameter, hanging 2.5 mm below the shield to allow for a soldered wire end. Nearest to the jack: JP1 at 2.66 mm, then the DO pad at 4.10 mm. Nearest to the USB-B shell: JP1 at 30.5 mm. In plan view JP1's pad edges are 1.72 mm from the jack's bounding box |
+| Vertical gap | the USB-B shell top is 0.045 mm below the shield's underside, and the barrel jack top 0.345 mm (Uno model, standard headers). The shell effectively touches the shield, which is why the back has no copper over it |
 
 The Uno clearance numbers come from `sparkleshield-assets/shield-on-uno-long` (`scripts/check.sh v4-long`). That script exports the shield plus the Uno model as a STEP file and measures the plan-view distance from every part body and back pad to the jacks.
 
 ## Renders
 
+- `renders/usb-clearance-perspective-compare.png`: low three-quarter view of the USB end from one camera, v4 vs v4 long. The single renders are `usb-clearance-perspective.png` (v4 long, annotated with the measured clearances) and `usb-clearance-perspective-v4-original.png`. On v4, D10 and D30 overlap the shell top by 0.98 mm, hidden inside it in the render.
 - `renders/compare-usb-end.png`: the USB end, v4 vs v4 long, both on the Uno.
 - `renders/on-uno-*.png`: v4 long on the Uno (hero, USB end, low side view, top).
 - `renders/top-3d.png`, `bottom-3d.png`, `perspective-front.png`, `perspective-back.png`: the board alone.

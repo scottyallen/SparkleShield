@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Check that a deployed copy of the site serves what is in site/.
+
+Run after a deploy: bin/verify-live [base-url] [--wait SECONDS]
+
+For every file under site/:
+  - a non-HTML file must be served byte for byte as it is in the repository
+  - an HTML page must be served line for line as it is in the repository,
+    apart from what Cloudflare changes as it serves a page: it replaces each
+    email address with a placeholder (Email Address Obfuscation; the rest of
+    that line must still match), and adds its own script tags (the email
+    decoder, and the Web Analytics beacon on some responses)
+Then:
+  - a path that does not exist must return 404
+  - every source path in _redirects must redirect to its target
+
+A new deploy takes a little while to reach every Cloudflare location, so the
+whole check is repeated until it passes or --wait seconds (default 180) have
+gone by. Exit 0 when everything matches, 1 otherwise.
+
+Standard library only.
+"""
+import argparse
+import http.client
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
+DEFAULT_BASE = 'https://sparkleshield.com'
+# Not served as themselves: _redirects is configuration, and 404.html is only
+# ever the body of a 404 response (checked separately below).
+NOT_SERVED = {'_redirects', '404.html'}
+MISSING_PATH = '/this-page-does-not-exist-verify-live'
+# An email address as the repository has it: a mailto: link, or bare text.
+EMAIL = re.compile(rb'<a href="mailto:[^"]+">[^<]+</a>|[\w.+-]+@[\w-]+\.[\w-]+(?:\.[\w-]+)*')
+# What Cloudflare serves in place of either form.
+OBFUSCATED = re.compile(
+    rb'<a href="/cdn-cgi/l/email-protection[^"]*"[^>]*>'
+    rb'(?:<span[^>]*>)?\[email&#160;protected\](?:</span>)?</a>')
+# Script tags Cloudflare adds to a page: its own scripts under /cdn-cgi/ and
+# the Web Analytics beacon. The beacon arrives on a line of its own.
+INJECTED = re.compile(
+    rb'<script[^>]*\bsrc="(?:https://static\.cloudflareinsights\.com/|/cdn-cgi/)'
+    rb'[^"]*"[^>]*></script>\n?')
+USER_AGENT = 'sparkleshield-verify-live'
+TIMEOUT = 30
+RETRY_EVERY = 10
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Hand 3xx responses back as errors, so the redirect itself can be read."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
+def fetch(url):
+    """Return (status, headers, body) without following redirects."""
+    request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    try:
+        with OPENER.open(request, timeout=TIMEOUT) as response:
+            return response.status, response.headers, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers, error.read()
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as error:
+        # No answer, or one cut off part way: status 0, reported and retried.
+        return 0, {}, repr(error).encode()
+
+
+def url_path(relative):
+    """The URL path Cloudflare Pages serves a file in site/ at."""
+    relative = relative.replace(os.sep, '/')
+    if relative == 'index.html':
+        return '/'
+    if relative.endswith('/index.html'):
+        return '/' + relative[:-len('index.html')]
+    return '/' + relative
+
+
+def site_files():
+    for directory, _, names in os.walk(SITE):
+        for name in names:
+            path = os.path.join(directory, name)
+            relative = os.path.relpath(path, SITE)
+            if relative not in NOT_SERVED and name != '.DS_Store':
+                yield relative, path
+
+
+def html_difference(local, live):
+    """None if live is local as Cloudflare serves it, else a short reason."""
+    local_lines = local.splitlines()
+    live_lines = INJECTED.sub(b'', live).splitlines()
+    if len(local_lines) != len(live_lines):
+        return '%d lines, expected %d' % (len(live_lines), len(local_lines))
+    for number, (ours, theirs) in enumerate(zip(local_lines, live_lines), 1):
+        if ours == theirs:
+            continue
+        # The same line with each address blanked out on both sides.
+        if EMAIL.sub(b'\0', ours) == OBFUSCATED.sub(b'\0', theirs):
+            continue
+        return 'line %d differs' % number
+    return None
+
+
+def redirects():
+    """(source, target, status) for each rule in _redirects."""
+    with open(os.path.join(SITE, '_redirects'), encoding='utf-8') as handle:
+        for line in handle:
+            fields = line.split('#')[0].split()
+            if len(fields) >= 2 and '*' not in fields[0] and ':' not in fields[0]:
+                yield fields[0], fields[1], int(fields[2]) if len(fields) > 2 else 302
+
+
+def problems(base):
+    found = []
+    for relative, path in sorted(site_files()):
+        with open(path, 'rb') as handle:
+            local = handle.read()
+        url = base + urllib.parse.quote(url_path(relative))
+        status, _, body = fetch(url)
+        if status != 200:
+            found.append('%s: HTTP %s' % (url, status))
+        elif relative.endswith('.html'):
+            difference = html_difference(local, body)
+            if difference:
+                found.append('%s: differs from site/%s (%s)' % (url, relative, difference))
+        elif body != local:
+            found.append('%s: content differs from site/%s' % (url, relative))
+
+    status, _, _ = fetch(base + MISSING_PATH)
+    if status != 404:
+        found.append('%s%s: expected 404, got HTTP %s' % (base, MISSING_PATH, status))
+
+    for source, target, expected in redirects():
+        status, headers, _ = fetch(base + urllib.parse.quote(source))
+        location = headers.get('Location', '') if headers else ''
+        wanted = urllib.parse.urljoin(base + '/', target)
+        if status != expected or urllib.parse.urljoin(base + '/', location) != wanted:
+            found.append('%s%s: expected %s to %s, got HTTP %s to %r'
+                         % (base, source, expected, target, status, location))
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('base', nargs='?', default=DEFAULT_BASE)
+    parser.add_argument('--wait', type=int, default=180,
+                        help='keep retrying for this many seconds (default 180)')
+    args = parser.parse_args()
+    base = args.base.rstrip('/')
+
+    deadline = time.monotonic() + args.wait
+    while True:
+        found = problems(base)
+        if not found or time.monotonic() >= deadline:
+            break
+        print('%d problems, trying again in %ds' % (len(found), RETRY_EVERY), flush=True)
+        time.sleep(RETRY_EVERY)
+
+    if found:
+        for line in found:
+            print('FAIL ' + line)
+        print('%d problems at %s' % (len(found), base))
+        return 1
+    print('OK: %s serves site/ (%d files, %d redirects)'
+          % (base, len(list(site_files())), len(list(redirects()))))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,72 @@
+# Checks and deploys the sparkleshield.com website (the website/ folder).
+#
+# - Every pull request and every push to master that touches website/ runs
+#   website/bin/check.
+# - A push to master that touches website/ then deploys website/site/ to the
+#   Cloudflare Pages project "sparkleshield" and confirms that the live site
+#   serves what is in the repository.
+# - "Run workflow" on master does the same by hand, for a redeploy.
+#
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (a token allowed to edit
+# Cloudflare Pages) and CLOUDFLARE_ACCOUNT_ID. Pull requests from forks never
+# receive them and never reach the deploy job.
+name: website
+
+on:
+  pull_request:
+    paths:
+      - 'website/**'
+      - '.github/workflows/website.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'website/**'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the pages
+        run: python3 website/bin/check
+
+  deploy:
+    needs: check
+    # Only master is ever published, whether it got here by a merge or by hand.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # One deploy at a time, in order; a newer one waits rather than cancels.
+    concurrency:
+      group: website-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # --branch main is the Pages project's production branch; it is not
+        # this repository's branch name.
+        run: >
+          npx --yes wrangler@4.151.3 pages deploy website/site
+          --project-name sparkleshield
+          --branch main
+          --commit-hash "$GITHUB_SHA"
+          --commit-message "Deploy $GITHUB_SHA"
+          --commit-dirty=true
+      - name: Confirm the live site matches the repository
+        run: python3 website/bin/verify-live https://sparkleshield.com --wait 300

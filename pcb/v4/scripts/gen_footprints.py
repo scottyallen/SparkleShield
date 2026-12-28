@@ -8,10 +8,13 @@ Footprints:
       exact positions of the v3 Eagle package UNO_R3_SHIELD_NOLABELS, numbered
       like the stock MCU_Module:Arduino_UNO_R3 symbol.
   WirePad_D1.6mm_Drill0.9mm                 v3's "1,6/0,9" wire pad.
+  C_1206_3216Metric_Pad1.33x1.60mm_HandSolder  stock 1206 hand-solder cap
+      with 1.6 mm wide pads, for the caps in the strips beside the headers.
 
 Usage: python3 gen_footprints.py   (writes ../SparkleShield.pretty)
 """
 import copy
+import math
 import os
 import uuid
 import xml.etree.ElementTree as ET
@@ -35,12 +38,19 @@ PAD_OUTER = 4.0
 PAD_LEN = PAD_OUTER - PAD_INNER   # 1.88
 PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.06
 PAD_W = 0.82
+LED_CY_PAD = 0.1    # LED courtyard margin round the pads (see led_courtyard)
 
 # The v3 Eagle package puts D8 3.81 mm from D7. A real Uno has 4.064 mm
 # (0.160 in) there (Arduino's board file, KiCad's Module:Arduino_UNO_R3), so the
 # whole D8..SCL header moves 0.254 mm further from D7 (toward the USB end).
 IOH_FIX = 4.064 - 3.81
 IOH_PADS = range(23, 33)        # D8, D9, ..., SDA, SCL
+
+# The four header pieces: (pins, pin x, Eagle y of pin 1). Pins run toward -y
+# in Eagle (toward +y in footprint coordinates) at layout.HEADER_PITCH.
+HEADER_PIECES = ((8, 3.81, 63.5), (10, 3.81, 41.91 - IOH_FIX), (6, 52.07, 63.5), (8, 52.07, 45.72))
+# Project-local 3D models of the tall header (scripts/make_tall_header.py).
+HDR_MODEL = '${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ'
 
 
 _UID = [0]
@@ -74,6 +84,27 @@ def text(kind, txt, x, y, layer, size=1.0, thick=0.15, hide=False, rot=0):
         node.append(['hide', 'yes'])
     node += [['uuid', uid()], ['effects', ['font', ['size', size, size], ['thickness', thick]]]]
     return node
+
+
+def led_courtyard():
+    """LED courtyard: the body plus 0.25 mm, and each pad row plus LED_CY_PAD.
+
+    A plain rectangle round the pads would put its corners about 0.38 mm past
+    the rounded pad ends. At 225 deg those corners point straight at the
+    header plastic, which the pads of the two outer columns already sit about
+    0.25 mm from, so the rectangle would overlap the header's back courtyard.
+    Instead the outline follows the pads 0.1 mm out, with the outer corners
+    cut at 45 deg so they stay 0.1 mm from the rounded pad corners too.
+    """
+    m = LED_CY_PAD
+    r = 0.25 * PAD_W                    # pad roundrect corner radius (rratio 0.25)
+    ex = PAD_OUTER + m                  # pad tip plus margin
+    ey = 0.75 + PAD_W / 2 + m           # outer pad side plus margin
+    c = (r + m) * (2 - math.sqrt(2))    # 45 deg cut that stays r + m from the corner arc
+    bx, by = 1.6 + 0.25, 1.4 + 0.25     # 3.2 x 2.8 body plus 0.25
+    right = [(bx, -by), (bx, -ey), (ex - c, -ey), (ex, -ey + c), (ex, ey - c), (ex - c, ey), (bx, ey), (bx, by)]
+    left = [(-x, -y) for x, y in right]
+    return [(round(x, 4), round(y, 4)) for x, y in right + left]
 
 
 def led_footprint():
@@ -117,7 +148,7 @@ def led_footprint():
         if head in ('fp_line', 'fp_poly') and layer == 'F.SilkS':
             continue  # replaced below
         if head == 'fp_rect' and layer == 'F.CrtYd':
-            out.append(['fp_rect', ['start', -4.05, -1.65], ['end', 4.05, 1.65], stroke(0.05),
+            out.append(['fp_poly', ['pts'] + [['xy', x_, y_] for x_, y_ in led_courtyard()], stroke(0.05),
                         ['fill', 'no'], ['layer', Q('F.CrtYd')], ['uuid', uid()]])
             continue
         if head == 'pad':
@@ -185,6 +216,18 @@ def arduino_footprint():
     for x0, y0, x1, y1 in ((2.5, -64.8, 5.1, -17.7 + IOH_FIX), (50.8, -64.8, 53.35, -26.6)):
         fp.append(['fp_rect', ['start', x0 - 0.5, y0 - 0.5], ['end', x1 + 0.5, y1 + 0.5], stroke(0.05),
                    ['fill', 'no'], ['layer', Q('F.CrtYd')], ['uuid', uid()]])
+    # The header plastic is on the back (the headers go in from the back), so
+    # each piece gets its insulator outline on B.Fab and the same rectangle as
+    # a back courtyard, one per piece so the gaps between pieces stay usable.
+    # The courtyard is the plastic itself, with no margin: the outer-column LED
+    # pads cannot move and sit about 0.25 mm from it, so the clearance comes
+    # from the neighbours' courtyards (LEDs 0.1 mm round their pads, caps the
+    # stock 0.25 mm) plus a custom DRC rule that keeps capacitor courtyards a
+    # further 0.25 mm away (SparkleShield.kicad_dru, see gen_project.py).
+    for x0, y0, x1, y1 in header_plastic():
+        for lay, w in (('B.Fab', 0.1), ('B.CrtYd', 0.05)):
+            fp.append(['fp_rect', ['start', x0, y0], ['end', x1, y1], stroke(w), ['fill', 'no'],
+                       ['layer', Q(lay)], ['uuid', uid()]])
     for pad in pkg.findall('pad'):
         n = num[pad.get('name')]
         x = float(pad.get('x'))
@@ -209,10 +252,49 @@ def arduino_footprint():
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run
     # along +y in footprint coordinates; 3D offsets use y-up, hence -y.
-    hdr = '${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical.step'
-    for n, x, y_top in ((8, 3.81, 63.5), (10, 3.81, 41.91 - IOH_FIX), (6, 52.07, 63.5), (8, 52.07, 45.72)):
-        fp.append(['model', Q(hdr % n), ['offset', ['xyz', x, y_top, -1.6]], ['scale', ['xyz', 1, 1, 1]],
+    # The models are the shipped XFCN PZ254V-21-40-A60-1500 tall header
+    # (6.0 mm double insulator), made by make_tall_header.py in the same frame
+    # as KiCad's stock PinHeader_1xNN_P2.54mm_Vertical, so the stock offset and
+    # rotation still put the upper insulator against the back of the board.
+    for n, x, y_top in HEADER_PIECES:
+        fp.append(['model', Q(HDR_MODEL % n), ['offset', ['xyz', x, y_top, -1.6]], ['scale', ['xyz', 1, 1, 1]],
                    ['rotate', ['xyz', 0, 180, 0]]])
+    return name, fp
+
+
+def header_plastic():
+    """Plan-view outline of each header piece's plastic, footprint coordinates (y up is -)."""
+    hw = layout.HEADER_PLASTIC_W / 2
+    p = layout.HEADER_PITCH
+    return [(x - hw, -y_top - p / 2, x + hw, -y_top + (n - 1) * p + p / 2) for n, x, y_top in HEADER_PIECES]
+
+
+def narrow_cap_footprint():
+    """Stock 1206 hand-solder capacitor with the pads narrowed to layout.CAP_NARROW_W.
+
+    Only the pad width (across the cap) and the courtyard change; pad length,
+    pad position, silkscreen, fab outline and 3D model are stock.
+    """
+    src = os.path.join(STOCK, 'Capacitor_SMD.pretty', 'C_1206_3216Metric_Pad1.33x1.80mm_HandSolder.kicad_mod')
+    with open(src) as f:
+        fp = parse(f.read())
+    name = layout.CAP_NARROW_FP
+    fp[1] = Q(name)
+    w = layout.CAP_NARROW_W
+    for x in fp:
+        if not isinstance(x, list):
+            continue
+        if x[0] == 'descr':
+            x[1] = Q('Capacitor SMD 1206 (3216 Metric), stock C_1206_3216Metric_Pad1.33x1.80mm_HandSolder '
+                     'with the pads narrowed from 1.8 to %.2f mm (the body width) to fit the 2.54 mm strips '
+                     'beside the Arduino header plastic. Pad length and position unchanged.' % w)
+        elif x[0] == 'property' and x[1] == 'Value':
+            x[2] = Q(name)
+        elif x[0] == 'pad':
+            find(x, 'size')[2] = w
+        elif x[0] == 'fp_rect' and find(x, 'layer')[1] == 'F.CrtYd':
+            find(x, 'start')[2] = -(w / 2 + 0.25)
+            find(x, 'end')[2] = w / 2 + 0.25
     return name, fp
 
 
@@ -285,7 +367,8 @@ def wirepad_footprint():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fp in (led_footprint(), arduino_footprint(), terminal_footprint(), wirepad_footprint()):
+    for name, fp in (led_footprint(), arduino_footprint(), terminal_footprint(), wirepad_footprint(),
+                     narrow_cap_footprint()):
         with open(os.path.join(OUT, name + '.kicad_mod'), 'w') as f:
             f.write(dump(fp) + '\n')
         print('wrote', name)

@@ -49,3 +49,26 @@ PROJ = os.path.abspath(os.path.join(HERE, '..', '..', VARIANT['dir']))
 USB_KEEPOUT = (10.36, 60.44, 22.66, 76.19)       # USB-B shell, 11.0 mm tall
 JACK_KEEPOUT = (41.905, 57.763, 51.205, 71.963)  # barrel jack, 10.7 mm tall
 KEEPOUT_MARGIN = 1.0
+
+# Arduino header plastic. The headers go on last with their insulator flat
+# against the BACK of the shield, the same side as every LED and capacitor, so
+# each of the four header pieces (8, 10, 6 and 8 pins) puts a 2.54 mm wide
+# block of plastic on the back, running half a pitch past its end pins.
+# (XFCN PZ254V-21-40-A60-1500: the insulator is about 2.5 mm wide; 2.54 is
+# what the 3D model and these checks use.)
+HEADER_PITCH = 2.54
+HEADER_PLASTIC_W = 2.54
+# Minimum plan-view gap from that plastic, checked by verify.py: a capacitor's
+# pads and body need room for a hand-soldered 1206 fillet; the LED pads of the
+# two outer columns cannot move (v3 grid) and sit about 0.25 mm away.
+CAP_PLASTIC_MIN = 0.5
+LED_PLASTIC_MIN = 0.2
+# The edge strips beside the headers are 2.54 mm (board edge to plastic). With
+# 0.3 mm copper-to-edge (0.35 mm once KiCad counts the 0.1 mm edge line) and
+# 0.5 mm to the plastic, that leaves 1.69 mm, too little for the stock 1.8 mm
+# wide 1206 hand-solder pad. The three caps there use the same pad narrowed to
+# 1.6 mm (the 1206 body width); pad length, and so the solder fillet at each
+# end, is unchanged.
+NARROW_CAPS = ('C7', 'C13', 'C14')
+CAP_NARROW_W = 1.6
+CAP_NARROW_FP = 'C_1206_3216Metric_Pad1.33x1.60mm_HandSolder'

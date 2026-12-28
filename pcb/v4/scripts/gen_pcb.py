@@ -262,20 +262,31 @@ for i, c in enumerate(range(1, 7)):
     caps.append(('C%d' % (i + 1), (cap_x, 1.25 - S), (-1, 0), (1.4, -0.3), (cap_x + 0.7, 3.15 - S)))
 # Only one cap fits beside each header: two in the same strip wall off the
 # VCC pour between them.
-caps.append(('C7', (54.35, 10.0), (0, -1), (0, 1.4), (54.4, 6.9)))     # beside A4/A3
-caps.append(('C9', (52.85, 51.6), (0, -1), (0, 1.4), (54.75, 51.6), 90))  # right strip below C15
+# The header plastic sits on the back too (2.54 mm wide, x 2.54..5.08 on the
+# left and 50.8..53.34 on the right) and every cap pad and body must stay
+# layout.CAP_PLASTIC_MIN (0.5 mm) from it, which verify.py and a custom DRC rule
+# check. The edge strips beside the plastic are only 2.54 mm wide, so the caps
+# there (C7, C13, C14) have 1.6 mm wide pads (layout.NARROW_CAPS) and sit at
+# x = EDGE_CAP_X from the edge: 0.56 mm from the plastic, 0.38 mm from the edge.
+EDGE_CAP_X = 1.18
+caps.append(('C7', (W - EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (54.4, 6.9)))     # beside A4/A3
+caps.append(('C9', (52.85, 52.1), (0, -1), (0, 1.4), (54.75, 52.1), 90))  # right strip below C15
 # Left strip below the D8-SCL header: GND vias beside pad 2 so the caps stack.
-caps.append(('C10', (1.6, 54.5), (0, -1), (1.5, 0.2), (4.2, 53.5), 90))
+# C10 starts 0.6 mm below the end of the header plastic (y 52.32); C11 and C8
+# follow with the same 0.55 mm pad gaps as before (any less and the courtyards
+# overlap), so the whole stack is 0.6 mm lower.
+caps.append(('C10', (1.6, 55.1), (0, -1), (1.5, 0.2), (4.2, 54.1), 90))
 if LONG:
     caps.append(('C11', (1.6, 0.0), (0, -1), (0, 1.4), (3.5, 0.0), 90))     # left strip above the header
     caps.append(('C8', (54.35, -3.0), (0, -1), (0, 1.4), (54.4, -6.0)))    # top right, beside column 7
 else:
-    caps.append(('C11', (1.6, 59.5), (0, -1), (1.5, 0.2), (4.2, 58.5), 90))
-    caps.append(('C8', (1.6, 64.5), (0, -1), (1.5, 0.2), (4.2, 63.5), 90))
+    caps.append(('C11', (1.6, 60.1), (0, -1), (1.5, 0.2), (4.2, 59.1), 90))
+    caps.append(('C8', (1.6, 65.1), (0, -1), (1.5, 0.2), (4.2, 64.1), 90))
 caps.append(('C12', (51.4, 1.25 - S), (-1, 0), (-0.2, 1.55), (51.4, 3.15 - S)))  # top right corner
-caps.append(('C13', (1.5, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
-caps.append(('C14', (1.5, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
-caps.append(('C15', (52.85, 45.6), (0, -1), (0, 1.4), None))   # named in the legend
+caps.append(('C13', (EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
+caps.append(('C14', (EDGE_CAP_X, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
+# Below the power header (plastic ends at y 43.18), 0.7 mm clear of it.
+caps.append(('C15', (52.85, 46.1), (0, -1), (0, 1.4), None))   # named in the legend
 for cap in caps:
     ref, pos, d, voff, tpos = cap[:5]
     trot = cap[5] if len(cap) > 5 else 0

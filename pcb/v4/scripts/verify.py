@@ -14,6 +14,12 @@
 4. Uno keep-outs: plan-view distance from the Uno's USB-B shell and barrel
    jack to every capacitor (pads and body) must be >= 1.0 mm in every variant;
    in v4-long the same holds for every back-side pad and part body.
+5. Header plastic: J1's pads are grouped into the four header pieces, each
+   with a plan-view plastic rectangle (layout.HEADER_PLASTIC_W wide, half a
+   pitch past the end pins) on the back. Every back-side capacitor pad and
+   body must clear it by >= layout.CAP_PLASTIC_MIN (0.5 mm) and every LED pad
+   by >= layout.LED_PLASTIC_MIN (0.2 mm); the minimum for each class, and
+   for each capacitor, is printed.
 Exits non-zero if a check fails. Run with SS_VARIANT=v4-long for the long board.
 """
 import math
@@ -302,5 +308,64 @@ for kname, K in keepouts.items():
                                                      worst[0], worst[1]))
     check(worst[0] >= layout.KEEPOUT_MARGIN, '%s clear by >= %.1f mm (%s)' % (
         kname, layout.KEEPOUT_MARGIN, 'every back pad and body' if layout.LONG else 'every capacitor'))
+
+
+# ---------------------------------------------------------------- 5. header plastic
+def header_pieces(fp):
+    """J1's pads grouped into the header pieces: runs of pins at one pitch in a column."""
+    cols = {}
+    for p in fp.Pads():
+        c = p.GetPosition()
+        cols.setdefault(round(pcbnew.ToMM(c.x), 3), []).append((pcbnew.ToMM(c.y), int(p.GetNumber())))
+    pieces = []
+    for x, pins in sorted(cols.items()):
+        pins.sort()
+        run = [pins[0]]
+        for pin in pins[1:]:
+            if pin[0] - run[-1][0] > layout.HEADER_PITCH + 0.01:
+                pieces.append((x, run))
+                run = [pin]
+            else:
+                run.append(pin)
+        pieces.append((x, run))
+    out = []
+    for x, run in pieces:
+        hw, y0, y1 = layout.HEADER_PLASTIC_W / 2, run[0][0] - layout.HEADER_PITCH / 2, run[-1][0] + layout.HEADER_PITCH / 2
+        nums = sorted(n for _, n in run)
+        out.append(('%d-pin piece (J1 pads %d-%d)' % (len(run), nums[0], nums[-1]),
+                    [(x - hw, y0), (x + hw, y0), (x + hw, y1), (x - hw, y1)]))
+    return out
+
+
+pieces = header_pieces(fps['J1'])
+check(sorted(int(n.split('-')[0]) for n, _ in pieces) == [6, 8, 8, 10],
+      'J1 splits into 8, 10, 6 and 8 pin header pieces')
+plastic = []    # (distance, description, class)
+for fp in board.GetFootprints():
+    ref = fp.GetReference()
+    if not fp.IsFlipped():
+        continue
+    shapes = [('%s pad %s' % (ref, p.GetNumber()), poly) for p in fp.Pads() if p.IsOnLayer(pcbnew.B_Cu)
+              for poly in pad_polys(p, pcbnew.B_Cu)]
+    if ref[0] in BODY:
+        shapes.append((ref + ' body', body_poly(fp)))
+    kind = {'C': 'capacitors', 'D': 'LEDs'}.get(ref[0], 'other back parts')
+    for desc, poly in shapes:
+        if kind == 'LEDs' and desc.endswith('body'):
+            continue
+        d, pname = min((plan_dist(poly, P), pn) for pn, P in pieces)
+        plastic.append((d, '%s to the %s' % (desc, pname), kind))
+for kind, lim in (('capacitors', layout.CAP_PLASTIC_MIN), ('LEDs', layout.LED_PLASTIC_MIN),
+                  ('other back parts', None)):
+    rows = sorted(r for r in plastic if r[2] == kind)
+    print('header plastic, min plan-view gap, %s%s: %.3f mm (%s)' % (
+        kind, ' (pads and bodies)' if kind == 'capacitors' else ' (pads)' if kind == 'LEDs' else '',
+        rows[0][0], rows[0][1]))
+    if kind == 'capacitors':
+        for ref in sorted(set(r[1].split(' ')[0] for r in rows), key=lambda s: int(s[1:])):
+            print('   %s: %.3f mm' % (ref, min(r[0] for r in rows if r[1].split(' ')[0] == ref)))
+    if lim is not None:
+        check(rows[0][0] >= lim, 'every %s pad%s clears the header plastic by >= %.1f mm' % (
+            kind[:-1] if kind == 'LEDs' else 'capacitor', ' and body' if kind == 'capacitors' else '', lim))
 
 sys.exit(1 if failures else 0)

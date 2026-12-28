@@ -33,3 +33,18 @@ d['net_settings']['classes'] = [cls, power]
 d['net_settings']['netclass_patterns'] = [{'netclass': 'Power', 'pattern': p} for p in ('VCC', 'GND', 'ARD_5V')]
 json.dump(d, open(OUT, 'w'), indent=2)
 print('wrote', OUT)
+
+# Custom DRC rule. J1's back courtyard is the header plastic itself (see
+# gen_footprints.py), and a capacitor's stock courtyard is its pads plus
+# 0.25 mm, so a further 0.25 mm between the two keeps every capacitor pad at
+# least layout.CAP_PLASTIC_MIN (0.5 mm) from the plastic. The LEDs are not in
+# this rule: their pads cannot move and sit about 0.25 mm from the plastic.
+DRU = os.path.join(layout.PROJ, 'SparkleShield.kicad_dru')
+gap = layout.CAP_PLASTIC_MIN - 0.25
+with open(DRU, 'w') as f:
+    f.write('(version 1)\n'
+            '(rule "Capacitors clear of the header plastic"\n'
+            '  (condition "(A.Reference == \'J1\' && B.Reference == \'C*\') || '
+            '(A.Reference == \'C*\' && B.Reference == \'J1\')")\n'
+            '  (constraint courtyard_clearance (min %smm)))\n' % round(gap, 3))
+print('wrote', DRU)

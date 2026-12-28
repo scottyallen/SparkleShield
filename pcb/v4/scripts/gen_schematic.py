@@ -238,7 +238,9 @@ def build(num_small):
         cy = 187.96 + (i // per_row) * 25.4
         ref = 'C%d' % (i + 1)
         val = '10uF' if i == num_small else '100nF'
-        s.symbol(C, ref, val, cx, cy, FP['C'], fields_at=((cx + 2.54, cy - 1.27), (cx + 2.54, cy + 1.27)))
+        # The caps in the narrow strips beside the header plastic get 1.6 mm wide pads.
+        cfp = 'SparkleShield:' + layout.CAP_NARROW_FP if ref in layout.NARROW_CAPS else FP['C']
+        s.symbol(C, ref, val, cx, cy, cfp, fields_at=((cx + 2.54, cy - 1.27), (cx + 2.54, cy + 1.27)))
         p1 = s.pin(C, cx, cy, '1')
         p2 = s.pin(C, cx, cy, '2')
         s.wire(p1, (p1[0], p1[1] - 2.54))

@@ -108,13 +108,14 @@ Checked `https://twitter.com/scottyallen` once. It redirects to x.com and return
 
 - **License mismatch, settled 2026-12-28.** The store and the board's silkscreen said CC BY-SA 4.0 for "the design and code", while the SparkleShield repo's `LICENSE` file and the library's source headers say GPLv2. The owner decided: the board design is CC BY-SA 4.0 and the Arduino library and example code are GPLv2. The home page and the repository README now say so.
 - The SparkleShield repo README sends people to "http://sparkleshield.com", which is correct again now that this site is live.
-- `piskel.sparkleshield.com` is still set as the custom domain on the fork's GitHub Pages. Now that the editor lives at `/editor/`, that address can stay dead, or a DNS record could point it at GitHub Pages as a second copy. `_redirects` cannot help, since it only covers sparkleshield.com itself.
+- `piskel.sparkleshield.com` was set as the custom domain on the fork's GitHub Pages, with no DNS record behind it. The owner had it removed on 2026-12-28; the fork's own Pages copy of the editor is at scottyallen.github.io/piskel.
+- Cloudflare adds its Web Analytics beacon (a script from static.cloudflareinsights.com, no cookies) to some page responses. It was switched on by Cloudflare when the domain was added, not by anything in this repository.
 
 ## Decisions for the owner
 
 1. ~~The license~~ Decided 2026-12-28: board design CC BY-SA 4.0, Arduino library and example code GPLv2.
-2. Whether to fill in the two TODOs and the photo placeholders in the External power section, or leave them as historical.
-3. Whether to remove the Pages custom domain from the fork, now that the editor lives in this site.
+2. ~~The TODOs and photo placeholders~~ Decided 2026-12-28: they stay as written.
+3. ~~The Pages custom domain on the fork~~ Removed 2026-12-28.
 
 ## How it was made
 

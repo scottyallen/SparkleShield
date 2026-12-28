@@ -6,9 +6,10 @@ Everything for the site lives in this `website/` folder; the paths below are rel
 
 ## Layout
 
-- `site/` - the publishable site: hand-written HTML, one stylesheet (`style.css`), media in `site/media/`. No build step, no JavaScript (except the animation editor, and a small script Cloudflare adds when serving the pages to hide the email address from scrapers).
+- `site/` - the publishable site: hand-written HTML, one stylesheet (`style.css`), media in `site/media/`. No build step, no JavaScript (except the animation editor, and two small scripts Cloudflare adds as it serves the pages: one that hides the email address from scrapers, and its cookie-free Web Analytics beacon).
 - `site/editor/` - the Sparkle Shield animation editor: the owner's fork of the Piskel sprite editor (https://github.com/scottyallen/piskel), licensed under the GNU AGPL v3 (`site/editor/LICENSE.txt`). Copied from the fork's `gh-pages` branch at commit 989822576a62c6fcb844b09d06941f2c4e3e4171 (built 2016-09-22); `site/editor/NOTICE.txt` lists what was copied and changed. Its "Get public URL" feature does not work (the upload service is gone) and the button is hidden. `bin/check` does not scan this folder.
 - `bin/check` - checks `site/` before publishing (internal links and images resolve, every image has alt text and dimensions, every page has a title, nothing points at Shopify). Python 3, standard library only.
+- `bin/verify-live` - checks that the live site serves what is in `site/` (every file fetched and compared, the 404 page, the redirects). Python 3, standard library only.
 - `BUILD-NOTES.md` - how the site was built from the store, what changed, and open questions.
 
 ## Preview locally
@@ -22,12 +23,17 @@ Then open http://localhost:8000/. Stop the server with Ctrl-C.
 ## Check
 
 ```sh
-bin/check
+bin/check          # the pages in site/, before publishing
+bin/verify-live    # the live site against site/, after publishing
 ```
+
+`bin/check` runs on every pull request that touches `website/` (`.github/workflows/website.yml` at the top of the repository).
 
 ## Deploy
 
-The site is served by Cloudflare Pages at sparkleshield.com (project `sparkleshield`). It is deployed by hand: upload the contents of `site/` as the project's output directory, for example with `wrangler pages deploy site --project-name sparkleshield --branch main`. There is no build command and merging to this repository does not deploy anything. `site/_redirects` maps the old Shopify paths to the new pages, and `site/404.html` is served for missing pages.
+The site is served by Cloudflare Pages at sparkleshield.com (project `sparkleshield`), and merging to `master` deploys it. When a merge touches `website/`, the `website` workflow runs `bin/check`, uploads `site/` to the Pages project with `wrangler pages deploy`, then runs `bin/verify-live` against sparkleshield.com and fails if the live site does not match. There is no build command. To redeploy without a change, run the workflow by hand on `master` (Actions, "website", "Run workflow").
+
+The deploy job reads two secrets, `CLOUDFLARE_API_TOKEN` (a token allowed to edit Cloudflare Pages) and `CLOUDFLARE_ACCOUNT_ID`. They live in the repository's `production` environment (Settings, Environments), which only accepts the `master` branch, so a workflow run from any other branch or from a fork cannot read them. Do not copy them to repository-level secrets: those are readable by a workflow on any branch.
 
 ## Sources
 

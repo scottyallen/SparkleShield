@@ -52,6 +52,8 @@ The wording of the product description, instructions and About page is as writte
 
 The only markup change in those sentences: the address is now a `mailto:` link (the store printed it as plain text). No JavaScript obfuscation.
 
+Note on the live site: Cloudflare's Email Address Obfuscation is switched on for sparkleshield.com, so the pages as served replace the address with a placeholder plus a small Cloudflare script that restores it in the browser, to keep it away from scrapers. That happens at Cloudflare; the files in this repository contain the plain address and no script.
+
 Other changes:
 
 1. **Broken links fixed:**
@@ -59,6 +61,7 @@ Other changes:
    - Troubleshooting: the Markdown-style "(Arduino troubleshooting guide)[url]" is now a normal link.
    - The External power and Chaining headings were links into `github.com/scottyallen/BlinkyShield/blob/master/instructions.md`, which is now a 404 (that repo holds only a README saying it moved). The links were dropped; the text of both sections is already on the page.
    - LoL Shield (`jimmieprodgers.com/kits/lolshield/`) is a 404, so it points at the Wayback Machine copy from January 2016.
+   - Arduino troubleshooting guide: `arduino.cc/en/Guide/Troubleshooting` now lands on the Arduino support home page, so it points at the Wayback Machine copy from January 2017.
    - hyperboleandahalf.blogspot.sg became .com; mightyohm and creativecommons links became https; the Adafruit NeoPixel Shield link uses its current `/product/1430` path.
    - Library download: `.../blob/master/arduino/SparkleShield.zip?raw=true` became the equivalent `.../raw/master/arduino/SparkleShield.zip`.
 2. **HTML damage cleaned up:** stray `<meta charset>` tags and `style` attributes in the body, empty paragraphs and an empty `<h3>`, and paragraphs forced to `display: inline`. The "Optional:" tools heading is now a sub-heading of "What tools/supplies do you need?" (same words).
@@ -103,13 +106,13 @@ Checked `https://twitter.com/scottyallen` once. It redirects to x.com and return
 
 ## Other findings
 
-- **License mismatch.** The store and the board's silkscreen say CC BY-SA 4.0 ("The design and code is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License"), and the home page keeps that statement. The SparkleShield repo's `LICENSE` file and the library's source headers say GPLv2.
-- The SparkleShield repo README still sends people to "http://sparkleshield.com", which will be correct again once this site is live.
+- **License mismatch, settled 2026-12-28.** The store and the board's silkscreen said CC BY-SA 4.0 for "the design and code", while the SparkleShield repo's `LICENSE` file and the library's source headers say GPLv2. The owner decided: the board design is CC BY-SA 4.0 and the Arduino library and example code are GPLv2. The home page and the repository README now say so.
+- The SparkleShield repo README sends people to "http://sparkleshield.com", which is correct again now that this site is live.
 - `piskel.sparkleshield.com` is still set as the custom domain on the fork's GitHub Pages. Now that the editor lives at `/editor/`, that address can stay dead, or a DNS record could point it at GitHub Pages as a second copy. `_redirects` cannot help, since it only covers sparkleshield.com itself.
 
 ## Decisions for the owner
 
-1. The license: CC BY-SA 4.0 (store, silkscreen) or GPLv2 (repo LICENSE file and source headers).
+1. ~~The license~~ Decided 2026-12-28: board design CC BY-SA 4.0, Arduino library and example code GPLv2.
 2. Whether to fill in the two TODOs and the photo placeholders in the External power section, or leave them as historical.
 3. Whether to remove the Pages custom domain from the fork, now that the editor lives in this site.
 

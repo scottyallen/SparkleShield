@@ -9,3 +9,11 @@ For more information and assembly and programming instructions, go to
 http://sparkleshield.com.
 
 The source of that website is in the website/ folder of this repository.
+
+License: the board design (the pcb/ folder) is licensed under the Creative
+Commons Attribution-ShareAlike 4.0 International License
+(https://creativecommons.org/licenses/by-sa/4.0/). The Arduino library and
+example code (the arduino/ folder) are released under the GNU General Public
+License, version 2 (see LICENSE). The animation editor in website/site/editor/
+is a build of Piskel under the GNU Affero General Public License v3 (see
+website/site/editor/LICENSE.txt).

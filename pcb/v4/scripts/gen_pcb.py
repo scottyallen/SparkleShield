@@ -39,10 +39,15 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 # between the trace and the next column's holes. Filled in from the real
 # cutout once the first LED is placed.
 CHANNEL_DX = None
-TOP_RUN_Y = 2.9               # front horizontal from channel to the next column's top via
-BOT_RUN_Y = 66.95             # front horizontal from a column's bottom via to the channel
-GND_VIA_DX, GND_VIA_DY = 4.06, -1.12      # LED GND via, columns 1-6
-GND_VIA7_DX, GND_VIA7_DY = 3.24, -0.30    # column 7 (right header is in the way)
+TOP_RUN_Y = 3.25              # front horizontal from channel to the next column's top via
+BOT_RUN_Y = 66.55             # front horizontal from a column's bottom via to the channel
+# LED GND via, relative to the LED centre: just outside the GND pad's long side
+# (0.27 mm gap), as far from the next column's cutout as the front channel
+# allows, so the back VCC pour keeps a ~0.4 mm neck between via and cutout.
+# Without that neck each GND stub cuts the VCC strip between two columns and
+# every LED's VDD pad ends up on its own island.
+GND_VIA_DX, GND_VIA_DY = 3.55, -1.10
+GND_VIA7_DX, GND_VIA7_DY = GND_VIA_DX, GND_VIA_DY
 
 
 def mm(x, y):
@@ -225,17 +230,21 @@ for fp in (sj1, sj2):
     fp.Reference().SetVisible(False)
     fp.Value().SetVisible(False)
 
-caps = []   # (ref, centre, pad1 direction, ref text position or None)
+# (ref, centre, pad1 direction, GND via offset from pad 2, ref text position)
+# The top/bottom GND vias sit toward the board edge so the back VCC pour can
+# pass between them and the column-return vias: that is how the VCC strips
+# between columns join up.
+caps = []
 for i, c in enumerate(range(1, 7)):
     cap_x = COL_X[c] - 1.85
-    caps.append(('C%d' % (i + 1), (cap_x, 1.25), (-1, 0), (cap_x + 0.45, 3.15)))
+    caps.append(('C%d' % (i + 1), (cap_x, 1.25), (-1, 0), (1.4, -0.3), (cap_x + 0.45, 3.15)))
 for i, c in enumerate((0, 1, 2, 3, 4, 6)):
-    cap_x = COL_X[c] + 1.85
-    caps.append(('C%d' % (i + 7), (cap_x, 68.6), (1, 0), (cap_x - 0.25, 66.7)))
-caps.append(('C13', (1.5, 10.0), (0, -1), (1.5, 7.2)))
-caps.append(('C14', (1.5, 36.0), (0, -1), (1.5, 33.2)))
-caps.append(('C15', (52.85, 45.6), (0, -1), None))   # named in the legend beside it
-for ref, pos, d, tpos in caps:
+    cap_x = COL_X[c] + 2.1
+    caps.append(('C%d' % (i + 7), (cap_x, 68.6), (1, 0), (-1.4, 0.35), (cap_x - 0.25, 66.75)))
+caps.append(('C13', (1.5, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
+caps.append(('C14', (1.5, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
+caps.append(('C15', (52.85, 45.6), (0, -1), (0, 1.4), None))   # named in the legend beside it
+for ref, pos, d, voff, tpos in caps:
     fp = place_toward(ref, pos, True, d)
     # No room beside the pads: the ref goes in the nearest free spot and the
     # values go in a legend.
@@ -248,10 +257,8 @@ for ref, pos, d, tpos in caps:
         ref_t.SetTextThickness(pcbnew.FromMM(0.13))
         ref_t.SetTextAngleDegrees(0)
         ref_t.SetPosition(mm(*tpos))
-    p1, p2 = pad_pos(fp, '1'), pad_pos(fp, '2')
-    ux, uy = p2[0] - p1[0], p2[1] - p1[1]
-    ln = math.hypot(ux, uy)
-    vpos = (p2[0] + ux / ln * 1.4, p2[1] + uy / ln * 1.4)
+    p2 = pad_pos(fp, '2')
+    vpos = (p2[0] + voff[0], p2[1] + voff[1])
     via(vpos, GND)
     track([p2, vpos], W_CAP, pcbnew.B_Cu, GND)
 
@@ -296,9 +303,14 @@ sj2_b = pad_pos(sj2, '2')
 track([sj2_b, pad_pos(tp1, '1')], W_DATA, pcbnew.B_Cu, di)
 track([sj2_b, (sj2_b[0] + 0.9, 1.6), (9.8, 1.6), pad_pos(leds[1], '2')], W_DATA, pcbnew.B_Cu, di)
 
-# D70 DOUT -> DO wire pad.
+# D70 DOUT -> DO wire pad. Dropped to the front right away, like the column
+# returns, so the back VCC pour can pass under column 7 to reach the strip
+# between columns 6 and 7 (the DO pad sits too close to the edge to go round).
 do = nets[pad_net[('D70', '4')]]
-track([pad_pos(leds[70], '4'), pad_pos(tp2, '1')], W_DATA, pcbnew.B_Cu, do)
+v_do = (COL_X[6] - 0.6, BOT_RUN_Y)
+via(v_do, do)
+track([pad_pos(leds[70], '4'), v_do], W_DATA, pcbnew.B_Cu, do)
+track([v_do, pad_pos(tp2, '1')], W_DATA, pcbnew.F_Cu, do)
 
 # Arduino 5V -> SJ1 along the right edge, on the back.
 ard5 = nets[pad_net[('J1', '5')]]
@@ -338,8 +350,8 @@ text('SJ1', (52.4, 58.3), 0.8, B)
 text('Ext 5V', (51.2, 64.1), 0.8, B, 90)
 text('+', (52.3, 62.865), 0.8, B)
 text('-', (52.3, 65.405), 0.8, B)
-text('C1-C14 100nF', (52.1, 53.6), 0.8, B, 90)
-text('C15 10uF', (53.4, 53.6), 0.8, B, 90)
+text('C1-14 100nF', (52.1, 53.4), 0.8, B, 90)
+text('C15 10uF', (53.4, 53.4), 0.8, B, 90)
 text('Solder all', (1.6, 59.6), 1.0, B, 90)
 text('the things!', (3.3, 59.6), 1.0, B, 90)
 

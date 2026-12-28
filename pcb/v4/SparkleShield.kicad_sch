@@ -4813,7 +4813,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "SparkleShield:C_1206_3216Metric_Pad1.33x1.60mm_HandSolder"
 			(at 116.84 187.96 0)
 			(hide yes)
 			(show_name no)
@@ -6379,7 +6379,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "SparkleShield:C_1206_3216Metric_Pad1.33x1.60mm_HandSolder"
 			(at 86.36 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -6640,7 +6640,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "SparkleShield:C_1206_3216Metric_Pad1.33x1.60mm_HandSolder"
 			(at 101.6 213.36 0)
 			(hide yes)
 			(show_name no)

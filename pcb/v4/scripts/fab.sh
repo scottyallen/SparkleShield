@@ -46,8 +46,11 @@ done
 
 # 3D renders: every part carries a model (LEDs, caps, headers, terminal).
 r() { nice kicad-cli pcb render --quality high "$@" $PCB 2>&1 | grep -i -e error -e fail || true; }
-r --side top -w 1600 -h 1200 -o renders/top-3d.png
-r --side bottom -w 1600 -h 1200 -o renders/bottom-3d.png
-r --side top --perspective --rotate '-35,0,25' --zoom 0.9 -w 1800 -h 1350 -o renders/perspective-front.png
-r --side bottom --perspective --rotate '30,0,-20' --zoom 0.72 -w 1800 -h 1350 -o renders/perspective-back.png
+# The long board is 15% longer; zoom out to match so it stays in frame.
+ZS=$([ "$SS_VARIANT" = v4-long ] && echo 0.87 || echo 1)
+z() { python3 -c "print(round($1 * $ZS, 3))"; }
+r --side top --zoom $(z 1) -w 2400 -h 1800 -o renders/top-3d.png
+r --side bottom --zoom $(z 1) -w 2400 -h 1800 -o renders/bottom-3d.png
+r --side top --perspective --rotate '-35,0,25' --zoom $(z 0.9) -w 2400 -h 1800 -o renders/perspective-front.png
+r --side bottom --perspective --rotate '30,0,-20' --zoom $(z 0.72) -w 2400 -h 1800 -o renders/perspective-back.png
 ls fab renders

@@ -417,8 +417,9 @@ if LONG:
     text('DO', (54.6, 57.6), 0.8, F)
     text('DO', (54.6, 57.6), 0.8, B)
     text('SJ1', (54.6, 36.4), 0.8, B, 90)
-    text('Solder all the things!', (28.0, 62.4), 1.4, B, 0, 0.22)
-    text('C1-14 100nF   C15 10uF', (28.0, 65.6), 1.0, B)
+    # Back legends between the USB-B keep-out (bare board) and the barrel jack.
+    text('Solder all the things!', (32.4, 62.4), 1.2, B, 0, 0.2)
+    text('C1-14 100nF   C15 10uF', (32.4, 65.4), 1.0, B)
 else:
     text('Sparkle Shield', (51.6, 51.4), 1.2, F, 90, 0.2)
     text('by Scotty Allen', (53.25, 51.4), 0.9, F, 90)

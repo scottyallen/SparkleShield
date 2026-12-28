@@ -3,6 +3,11 @@
 Inputs: build/layout.json (plan.py) and build/pads.json (gen_pcb.py).
 Power: front GND pour and back VCC pour (added by gen_pcb.py); this script
 routes the data chain, the DI/D6/DO/ARD_5V hookups and one GND via per LED.
+
+Layer plan (found by trial, see README): data links and column returns on the
+front with a short back stub + via at each LED pad; the back carries only those
+stubs, so the VCC pour reaches every VDD pad. Order matters: links, then GND
+vias, then returns.
 """
 import json
 import os
@@ -23,11 +28,7 @@ CLR = 0.2
 TRACK_W = 0.25
 VIA_D = 0.6
 EDGE_CLR = 0.3
-RETURN_LAYER = os.environ.get('RETURN_LAYER', 'F')
-CORR_IN = float(os.environ.get('CORR_IN', 1.0))
-MARGIN_BAND = float(os.environ.get('MARGIN_BAND', 99))
-HOP = float(os.environ.get('HOP', 0))   # 0 = plain front returns, no back hop
-LINK_BACK_COST = float(os.environ.get('LINK_BACK_COST', 4.0))
+LINK_BACK_COST = 4.0    # links prefer the front: back links wall the VCC pour into islands
 
 
 def main():
@@ -101,10 +102,10 @@ def main():
                via_cost=10)
     print('column links done', f'{time.time() - t0:.0f}s', flush=True)
     # 2. one GND via per LED (before the column returns, so the returns
-    #    have to route round the vias instead of boxing them in): shortest back stub to a via that lands in the
-    #    main front GND region (flood-filled from header GND pin J1-29).
-    #    Cells boxed in by a column return and the front links do not count:
-    #    a via there would sit on a GND island.
+    #    have to route round the vias instead of boxing them in): shortest
+    #    back stub to a via that lands in the main front GND region
+    #    (flood-filled from header GND pin J1-29), so no via lands on a
+    #    boxed-in island.
     gnd = nid('GND')
     free_f = (g.own['F'] == 0) | (g.own['F'] == gnd)
     lab, _ = ndimage.label(free_f, structure=np.ones((3, 3)))
@@ -140,58 +141,15 @@ def main():
             j, i = g.cell(x, y)
             good[max(0, j - 2):j + 3, max(0, i - 2):i + 3] = True
     print('GND vias done', f'{time.time() - t0:.0f}s', flush=True)
-    # 3. column returns (long, on the front). A front run from the bottom of
-    #    one column to the top of the next would wall the front GND pour off
-    #    edge to edge, so each return dips to the back for a short stretch
-    #    (HOP mm) part-way up: that leaves a gap the GND pour flows through.
+    # 3. column returns: bottom of column c -> top of column c+1, a long run on
+    #    the front (back cost x3). Each return walls the front pour edge to
+    #    edge, but the front GND strips still join round the return's ends,
+    #    and with the GND vias already placed the return routes round them
+    #    instead of boxing them in (kicad-cli DRC confirms 0 unconnected).
     for i in range(n - 1):
         if leds[i]['col'] != leds[i + 1]['col']:
-            net = 'N%d' % (i + 1)
-            xm = (leds[i]['x'] + leds[i + 1]['x']) / 2
-            done = False
-            if HOP == 0:
-                lc = {'B': 3.0} if RETURN_LAYER == 'F' else {'F': 3.0}
-                # Keep the return's front copper out of the top and bottom
-                # margin bands (beyond the outer cutouts): that margin is
-                # where the front GND strips between returns join up. Back
-                # stubs may enter the band only right at their own pad.
-                X, Y = g.X, g.Y
-                ys = [l['y'] for l in leds]
-                band = (Y < min(ys) - MARGIN_BAND) | (Y > max(ys) + MARGIN_BAND)
-                near = np.zeros_like(band)
-                for ref, num in ((leds[i]['ref'], '4'), (leds[i + 1]['ref'], '2')):
-                    px_, py_ = pp(ref, num)
-                    near |= np.hypot(X - px_, Y - py_) < 1.3
-                mask = {'F': ~band, 'B': ~band | near}
-                do(net, (leds[i]['ref'], '4'), (leds[i + 1]['ref'], '2'), layer_cost=lc, via_cost=20, mask=mask)
-                continue
-            for yc in sorted(np.arange(12.0, 58.0, 0.25), key=lambda y: abs(y - 35.0)):
-                for dx in (0.0, -0.4, 0.4, -0.8, 0.8):
-                    w_lo, w_hi = (xm + dx, yc + HOP), (xm + dx, yc)     # lower and upper hop ends
-                    hop = g.route(nid(net), w_lo, [w_hi], start_layers=('B',), goal_layers=('B',), allow_via=False,
-                                  max_expand=4000)
-                    if hop is None or not (g.via_ok(nid(net), *w_lo) and g.via_ok(nid(net), *w_hi)):
-                        continue
-                    a = g.route(nid(net), pp(leds[i]['ref'], '4'), [w_lo], start_layers=('B',), goal_layers=('B',),
-                                layer_cost={'B': 3.0}, via_cost=20)
-                    if a is None:
-                        continue
-                    commit(a, net)
-                    commit(hop, net)
-                    b = g.route(nid(net), w_hi, [pp(leds[i + 1]['ref'], '2')], start_layers=('B',),
-                                goal_layers=('B',), layer_cost={'B': 3.0}, via_cost=20)
-                    if b is None:
-                        failed.append((net, 'return second half'))
-                        print('  FAILED second half', net)
-                    else:
-                        commit(b, net)
-                    done = True
-                    break
-                if done:
-                    break
-            if not done:
-                failed.append((net, 'return hop'))
-                print('  FAILED return hop', net)
+            do('N%d' % (i + 1), (leds[i]['ref'], '4'), (leds[i + 1]['ref'], '2'), layer_cost={'B': 3.0},
+               via_cost=20)
     print('column returns done', f'{time.time() - t0:.0f}s', flush=True)
     # 4. hookups
     do('DI', ('SJ2', '2'), (leds[0]['ref'], '2'), layer_cost={'F': 2.0})

@@ -37,15 +37,15 @@ FORM_H = model.param("form_height", 10.0, min=6, max=20, unit="mm")
 PIN_D = model.param("guide_pin_diameter", 3.0, min=2, max=6, unit="mm")
 PIN_PRESS = model.param("pin_press_undersize", 0.1, min=0, max=0.4, unit="mm")
 PIN_SLIDE = model.param("pin_slide_oversize", 0.3, min=0.1, max=0.8, unit="mm")
+WELL_H = model.param("well_height", 4.0, min=1, max=7, unit="mm")
 GAUGE_HOLE = model.param("gauge_hole_diameter", 1.1, min=0.8, max=1.6, unit="mm")
 
 JAW_W = 40.0  # X
 JAW_D = 14.0  # Y
 JAW_H = LEG_LEN + 4.0  # Z, tall enough that the legs never reach the bench
 PIN_X = 14.0
-CHEEK_H = 2.0
-CHEEK_W = 2.5
-CHEEK_GAP = 0.1
+WELL_WALL = 2.5  # wall thickness either side of the well
+WELL_GAP = 0.1  # play between the LED's flange and the well
 OPEN_GAP = 4.5  # how far apart the jaws sit when loading
 
 GAP = LEG_T + LEG_CLEAR  # width of the channel a leg ends up in
@@ -126,11 +126,14 @@ def jaw_working():
                 x1 = WINDOW_X
             body += _prism(land, x0, x1)
 
-    # Cheeks either side of the LED's flange, to line the legs up with the lands.
-    inner = FLANGE_D / 2 + CHEEK_GAP
-    for sign in (-1, 1):
-        x0, x1 = sorted((sign * inner, sign * (inner + CHEEK_W)))
-        body += _box(x0, x1, 0, JAW_D, 0, CHEEK_H)
+    # Half of the well the LED body drops into. Its straight sides line the
+    # legs up with the lands however far open the jaws are; its round back
+    # closes around the flange as the jaws meet, and its height keeps the LED
+    # upright.
+    inner = FLANGE_D / 2 + WELL_GAP
+    well = _box(-inner - WELL_WALL, inner + WELL_WALL, 0, JAW_D, 0, WELL_H)
+    well -= bd.Pos(0, 0, WELL_H / 2) * bd.Cylinder(inner, WELL_H + 2)
+    body += well
 
     # Guide pins: one pressed in, one sliding. The mating jaw is this one turned
     # half a turn, so its pressed pin lands in this jaw's sliding hole.

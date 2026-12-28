@@ -46,6 +46,9 @@ def main():
     worst = max(shared(jaw, leg) for jaw in jaws for leg in formed)
     check("formed legs fit the closed jaws", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
+    worst = max(shared(jaw, lb.led_body()) for jaw in jaws)
+    check("LED body fits the closed well", worst < TOL, f"worst overlap {worst:.5f} mm^3")
+
     # Planted fault: unbent legs must NOT fit the closed jaws, or the check above proves nothing.
     planted = sum(shared(jaw, leg) for jaw in jaws for leg in straight)
     check("unbent legs collide with closed jaws", planted > 0.5, f"{planted:.2f} mm^3 shared")

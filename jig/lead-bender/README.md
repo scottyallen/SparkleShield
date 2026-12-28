@@ -24,7 +24,7 @@ Also needed: two 3mm pins about 30mm long (dowel pins or M3 screws). Each jaw ha
 ## How to use it
 
 1. Open the jaws about 4.5mm.
-2. Drop an LED in legs-down, between the two cheeks on top. Either way round is fine.
+2. Drop an LED in legs-down, into the well on top. Either way round is fine. The well is 4mm deep, so the LED stands upright on its own with the top of the dome sticking out.
 3. Squeeze until the jaws touch.
 4. Open, lift the LED out, and check that it drops into the gauge.
 
@@ -32,13 +32,13 @@ Also needed: two 3mm pins about 30mm long (dowel pins or M3 screws). Each jaw ha
 
 - Leg thickness, leg length and flange diameter of a real LED, with calipers. Put the numbers into the parameters at the top of `src/lead_bender.py`.
 - Whether the legs have wider stop bumps near the body. The top groove assumes they do not.
-- Whether the flange has a flat. If it does, the LED can sit up to about 0.4mm off-centre between the cheeks.
+- Whether the flange has a flat. If it does, the LED can sit up to about 0.4mm off-centre in the well.
 
 ## What the first prints should tell us
 
 - **Spring-back.** The tool bends 0.3mm past 1.27mm (`overbend`). If legs come out short of the gauge holes, raise it; if past, lower it.
 - **Whether the fingers print.** They are 0.9mm wide with 0.37mm gaps to the other jaw's fingers. If they fuse or break, try a resin print before changing the design.
-- **Whether legs slide off the fingers.** The finger faces are flat, so nothing centres a leg on its finger. The cheeks, and the other jaw's fingers acting as side walls, limit how far it can slide. Wider fingers (`land_width`) hold the leg better but leave less room between the jaws' fingers. Print a pair at 1.0mm and a pair at 1.1mm as well as 0.9mm and compare:
+- **Whether legs slide off the fingers.** The finger faces are flat, so nothing centres a leg on its finger. The straight sides of the well, and the other jaw's fingers acting as side walls, limit how far it can slide. Wider fingers (`land_width`) hold the leg better but leave less room between the jaws' fingers. Print a pair at 1.0mm and a pair at 1.1mm as well as 0.9mm and compare:
 
   | Finger width | Gap to neighbouring finger | Worst case still on the finger (of a 0.5mm leg) |
   |---|---|---|

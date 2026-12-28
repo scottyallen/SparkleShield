@@ -34,7 +34,7 @@ The through-hole addressable LED (WS2812D-F5, 5mm, same shape as the APA106 on t
 
 ## The design
 
-Two printed jaws that slide together on two guide pins. As built, the two jaws are the same part (one is the other turned half a turn), and cheeks on top of the jaws line the LED's flange up with the fingers.
+Two printed jaws that slide together on two guide pins. As built, the two jaws are the same part (one is the other turned half a turn), and a 4mm deep well on top of the jaws holds the LED upright and lines its flange up with the fingers (Scotty asked for the well).
 
 - **Loading.** With the jaws open, drop the LED legs-down into the gap. The LED's flange rests on top of the jaws, which sets the height every time.
 - **Top band of each jaw (about 2mm tall): flat.** This keeps the first 2mm of leg below the body straight.

@@ -45,7 +45,7 @@ PROJ = os.path.abspath(os.path.join(HERE, '..', '..', VARIANT['dir']))
 
 # Uno parts the back of the shield must stay clear of, in board-relative mm
 # (x right, y down from the base v4 board's top-left corner), from the Uno
-# STEP placed under the shield (sparkleshield-assets/shield-on-uno).
+# STEP placed under the shield (an Arduino Uno R3 3D model, not in this repository).
 USB_KEEPOUT = (10.36, 60.44, 22.66, 76.19)       # USB-B shell, 11.0 mm tall
 JACK_KEEPOUT = (41.905, 57.763, 51.205, 71.963)  # barrel jack, 10.7 mm tall
 KEEPOUT_MARGIN = 1.0

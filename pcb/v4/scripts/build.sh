@@ -9,7 +9,7 @@ export SS_VARIANT=${SS_VARIANT:-v4}
 mkdir -p "$SCRIPTS/../../$SS_VARIANT"
 cd "$SCRIPTS/../../$SS_VARIANT"
 [ -f fp-lib-table ] || cp "$SCRIPTS/../fp-lib-table" .
-KPY=${KPY:-/Users/scotty/code/KiCAD-MCP-Server/venv/bin/python}
+KPY=${KPY:-$HOME/code/KiCAD-MCP-Server/venv/bin/python}
 mkdir -p build
 quiet() { grep -v -i -e fontconfig -e wxApp || true; }
 python3 "$SCRIPTS/gen_footprints.py"

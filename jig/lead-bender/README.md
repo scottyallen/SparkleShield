@@ -38,6 +38,13 @@ Also needed: two 3mm pins about 30mm long (dowel pins or M3 screws). Each jaw ha
 
 - **Spring-back.** The tool bends 0.3mm past 1.27mm (`overbend`). If legs come out short of the gauge holes, raise it; if past, lower it.
 - **Whether the fingers print.** They are 0.9mm wide with 0.37mm gaps to the other jaw's fingers. If they fuse or break, try a resin print before changing the design.
+- **Whether legs slide off the fingers.** The finger faces are flat, so nothing centres a leg on its finger. The cheeks, and the other jaw's fingers acting as side walls, limit how far it can slide. Wider fingers (`land_width`) hold the leg better but leave less room between the jaws' fingers. Print a pair at 1.0mm and a pair at 1.1mm as well as 0.9mm and compare:
+
+  | Finger width | Gap to neighbouring finger | Worst case still on the finger (of a 0.5mm leg) |
+  |---|---|---|
+  | 0.9mm (default) | 0.37mm | 0.13mm |
+  | 1.0mm | 0.27mm | 0.23mm |
+  | 1.1mm | 0.17mm | 0.33mm |
 - **Wear.** How many LEDs the printed fingers last.
 
 ## Rebuild and check

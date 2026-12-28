@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED lead-bending jig</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --ink: #1f2328; --muted: #6a6f76; --line: #c9c5bb;
+    --pad: #c8902a; --hole: #f6f4ef; --led: #9fb8c9; --ledfill: #dbe7ee;
+    --a: #c2452d; --b: #2a6fb0; --board: #2f7d4f; --jig: #8d8f94; --jigfill: #dcdcde;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17191c; --ink: #e8e6e1; --muted: #9aa0a8; --line: #3a3e44;
+      --pad: #d9a441; --hole: #17191c; --led: #6f8da1; --ledfill: #26323a;
+      --a: #ee7a63; --b: #6fb1ec; --board: #3f9a65; --jig: #7b7e84; --jigfill: #2c2f34;
+    }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  text { fill: var(--ink); font: 15px -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .h { font-size: 18px; font-weight: 600; }
+  .m { fill: var(--muted); font-size: 14px; }
+  .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .legA { stroke: var(--a); stroke-width: 7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .legB { stroke: var(--b); stroke-width: 7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<main>
+<h1>Zigzag lead bend for the through-hole LED</h1>
+<p>Legs 1 and 3 bend one way, legs 2 and 4 the other. Pad spacing doubles and the footprint gets no wider.</p>
+
+<svg viewBox="0 0 1100 860" role="img" aria-label="Diagram of the zigzag lead bend: hole pattern before and after, side view before and after, and the jig in cross-section">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/>
+    </marker>
+  </defs>
+
+  <!-- ============ ROW 1: hole pattern, top view ============ -->
+  <text x="30" y="30" class="h">Hole pattern, looking down at the board</text>
+
+  <!-- before -->
+  <text x="280" y="70" text-anchor="middle" class="h">Now: straight legs</text>
+  <circle cx="280" cy="210" r="100" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2" stroke-dasharray="6 5"/>
+  <g fill="var(--pad)">
+    <circle cx="203.8" cy="210" r="20"/><circle cx="254.6" cy="210" r="20"/>
+    <circle cx="305.4" cy="210" r="20"/><circle cx="356.2" cy="210" r="20"/>
+  </g>
+  <g fill="var(--hole)">
+    <circle cx="203.8" cy="210" r="11"/><circle cx="254.6" cy="210" r="11"/>
+    <circle cx="305.4" cy="210" r="11"/><circle cx="356.2" cy="210" r="11"/>
+  </g>
+  <g text-anchor="middle" class="m">
+    <text x="203.8" y="180" class="m">1</text><text x="254.6" y="180" class="m">2</text>
+    <text x="305.4" y="180" class="m">3</text><text x="356.2" y="180" class="m">4</text>
+  </g>
+  <path class="dim" d="M203.8 250 H254.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="229" y="284" text-anchor="middle">1.27 mm</text>
+  <text x="280" y="345" text-anchor="middle" class="m">Pads nearly touch. Easy to bridge with solder.</text>
+
+  <!-- arrow between -->
+  <path d="M470 210 H600" stroke="var(--ink)" stroke-width="2.5" fill="none" marker-end="url(#arrInk)"/>
+  <text x="535" y="195" text-anchor="middle" class="m">bend in jig</text>
+
+  <!-- after -->
+  <text x="800" y="70" text-anchor="middle" class="h">After: zigzag legs</text>
+  <circle cx="800" cy="210" r="100" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="690" y1="210" x2="910" y2="210" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <g fill="var(--pad)">
+    <circle cx="723.8" cy="159.2" r="32"/><circle cx="825.4" cy="159.2" r="32"/>
+    <circle cx="774.6" cy="260.8" r="32"/><circle cx="876.2" cy="260.8" r="32"/>
+  </g>
+  <g fill="var(--hole)">
+    <circle cx="723.8" cy="159.2" r="11"/><circle cx="825.4" cy="159.2" r="11"/>
+    <circle cx="774.6" cy="260.8" r="11"/><circle cx="876.2" cy="260.8" r="11"/>
+  </g>
+  <circle cx="723.8" cy="159.2" r="11" fill="none" stroke="var(--a)" stroke-width="3"/>
+  <circle cx="825.4" cy="159.2" r="11" fill="none" stroke="var(--a)" stroke-width="3"/>
+  <circle cx="774.6" cy="260.8" r="11" fill="none" stroke="var(--b)" stroke-width="3"/>
+  <circle cx="876.2" cy="260.8" r="11" fill="none" stroke="var(--b)" stroke-width="3"/>
+  <text x="676" y="164" text-anchor="middle" class="m">1</text>
+  <text x="873" y="164" text-anchor="middle" class="m">3</text>
+  <text x="727" y="266" text-anchor="middle" class="m">2</text>
+  <text x="924" y="266" text-anchor="middle" class="m">4</text>
+  <path class="dim" d="M723.8 108 H825.4" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="774.6" y="100" text-anchor="middle">2.54 mm</text>
+  <path class="dim" d="M960 159.2 V260.8" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="970" y="215">2.54 mm</text>
+  <text x="800" y="345" text-anchor="middle" class="m">Twice the spacing, bigger pads, same overall width.</text>
+
+  <line x1="30" y1="385" x2="1070" y2="385" stroke="var(--line)" stroke-width="1.5"/>
+
+  <!-- ============ ROW 2: side views + jig ============ -->
+  <text x="30" y="425" class="h">Side view, looking along the row of legs</text>
+  <text x="700" y="425" class="h">The jig, cut through the middle</text>
+
+  <!-- before side -->
+  <text x="170" y="465" text-anchor="middle" class="h">Now</text>
+  <path d="M120 680 V590 A50 50 0 0 1 220 590 V680 Z" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <rect x="112" y="668" width="116" height="12" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <path class="legA" d="M170 680 V800"/>
+  <path class="legB" d="M170 680 V800" stroke-dasharray="10 12"/>
+  <rect x="70" y="700" width="200" height="32" fill="var(--board)" opacity="0.85"/>
+  <text x="170" y="835" text-anchor="middle" class="m">all four legs in one line</text>
+
+  <!-- after side -->
+  <text x="460" y="465" text-anchor="middle" class="h">After</text>
+  <path d="M410 620 V530 A50 50 0 0 1 510 530 V620 Z" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <rect x="402" y="608" width="116" height="12" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <path class="legA" d="M458 620 V668 L434.6 692 V800"/>
+  <path class="legB" d="M462 620 V668 L485.4 692 V800"/>
+  <rect x="360" y="700" width="200" height="32" fill="var(--board)" opacity="0.85"/>
+  <path class="dim" d="M540 622 V666" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="550" y="640" class="m">2-3 mm</text>
+  <text x="550" y="658" class="m">kept straight</text>
+  <text x="434" y="835" text-anchor="end" fill="var(--a)" style="fill:var(--a)">legs 1, 3</text>
+  <text x="486" y="835" style="fill:var(--b)">legs 2, 4</text>
+
+  <line x1="660" y1="405" x2="660" y2="845" stroke="var(--line)" stroke-width="1.5"/>
+
+  <!-- jig -->
+  <path d="M860 438 V474" stroke="var(--ink)" stroke-width="2.5" fill="none" marker-end="url(#arrInk)"/>
+  <text x="875" y="462">press</text>
+  <path d="M810 620 V530 A50 50 0 0 1 910 530 V620 Z" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <rect x="802" y="608" width="116" height="12" fill="var(--ledfill)" stroke="var(--led)" stroke-width="2.5"/>
+  <!-- clamp jaws -->
+  <rect x="760" y="626" width="92" height="40" rx="3" fill="var(--jigfill)" stroke="var(--jig)" stroke-width="2.5"/>
+  <rect x="868" y="626" width="92" height="40" rx="3" fill="var(--jigfill)" stroke="var(--jig)" stroke-width="2.5"/>
+  <!-- base with slots and wedge -->
+  <path d="M760 706 H822 V790 H847 V706 L860 676 L873 706 V790 H898 V706 H960 V810 H760 Z"
+        fill="var(--jigfill)" stroke="var(--jig)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path class="legA" d="M858 620 V668 L834.6 694 V780"/>
+  <path class="legB" d="M862 620 V668 L885.4 694 V780"/>
+  <!-- labels -->
+  <path class="dim" d="M758 646 H722"/>
+  <text x="716" y="642" text-anchor="end" class="m">clamp</text>
+  <text x="716" y="660" text-anchor="end" class="m">jaws</text>
+  <path class="dim" d="M962 646 H990"/>
+  <text x="996" y="642" class="m">grip the legs so</text>
+  <text x="996" y="660" class="m">the LED body</text>
+  <text x="996" y="678" class="m">takes no force</text>
+  <path class="dim" d="M866 690 L990 730"/>
+  <text x="996" y="728" class="m">comb: ramps</text>
+  <text x="996" y="746" class="m">alternate, so</text>
+  <text x="996" y="764" class="m">each leg goes</text>
+  <text x="996" y="782" class="m">its own way</text>
+  <text x="860" y="835" text-anchor="middle" class="m">legs end up in two slots 2.54 mm apart</text>
+</svg>
+</main>
+</body>
+</html>

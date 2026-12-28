@@ -64,7 +64,7 @@ def main():
     check("LED with straight legs drops into the open jaws", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
     loaded = bd.Compound(children=[*straight, lb.led_body()])
-    for lift in (2.0, 5.0, 10.0):
+    for lift in (2.0, 5.0, 10.0, 15.0):
         worst = max(shared(jaw, bd.Pos(0, 0, lift) * loaded) for jaw in (open_a, open_b))
         check(f"LED drops in from above, {lift:.0f} mm up", worst < TOL, f"worst overlap {worst:.5f} mm^3")
 
@@ -74,6 +74,16 @@ def main():
         check(f"open jaws stop an LED shifted {name}", hit > 1e-3, f"{hit:.3f} mm^3 shared")
     hit = sum(shared(jaw, bd.Pos(0, 0, 0.3) * lb.led_body()) for jaw in jaws)
     check("closed jaws stop an LED lifted 0.3 mm", hit > 1e-3, f"{hit:.3f} mm^3 shared")
+
+    # The roof must push a lifted LED down early: by the time the fingers
+    # first touch the legs (jaws about 3.2 mm apart) an LED sitting 1 mm high
+    # already runs into it, while one sitting at the right height does not.
+    part_a = bd.Pos(0, 1.6, 0) * jaw_a
+    part_b = bd.Pos(0, -1.6, 0) * jaw_b
+    seated = sum(shared(jaw, lb.led_body()) for jaw in (part_a, part_b))
+    check("seated LED clears the jaws when the fingers first touch", seated < TOL, f"{seated:.5f} mm^3 shared")
+    hit = sum(shared(jaw, bd.Pos(0, 0, 1.0) * lb.led_body()) for jaw in (part_a, part_b))
+    check("roof catches an LED 1 mm high when the fingers first touch", hit > 1e-3, f"{hit:.3f} mm^3 shared")
 
     standoff = lb.STRAIGHT + lb.JOG_LEN
     check("LED height above the board", standoff <= 3.0, f"{standoff:.1f} mm")

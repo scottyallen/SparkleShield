@@ -2,7 +2,7 @@
 (WS2812D-F5 / APA106) into a zigzag, so the pads on the board can sit 2.54mm apart.
 
 Each jaw also carries half of a well with a lip that holds the LED down by its
-flange, a groove that grips the top of the legs, and a guide wall that lines
+flange, a groove that grips the top of the legs, a roof over the dome, and a guide wall that lines
 the LED up while the jaws are open.
 
 Print two copies of `jaw`. They are the same part: the second one is the first
@@ -29,6 +29,7 @@ LEG_LEN = model.param("leg_length", 28.0, min=10, max=40, unit="mm")
 FLANGE_D = model.param("flange_diameter", 5.8, min=4, max=10, unit="mm")
 FLANGE_T = model.param("flange_thickness", 1.0, min=0.5, max=2, unit="mm")
 BODY_D = model.param("body_diameter", 5.0, min=3, max=10, unit="mm")
+BODY_H = model.param("body_height", 8.7, min=5, max=15, unit="mm")  # flange underside to top of dome
 
 # --- the bend -----------------------------------------------------------------
 STRAIGHT = model.param("straight_below_body", 1.0, min=0.5, max=5, unit="mm")
@@ -43,7 +44,7 @@ FORM_H = model.param("form_height", 10.0, min=6, max=20, unit="mm")
 PIN_D = model.param("guide_pin_diameter", 3.0, min=2, max=6, unit="mm")
 PIN_PRESS = model.param("pin_press_undersize", 0.1, min=0, max=0.4, unit="mm")
 PIN_SLIDE = model.param("pin_slide_oversize", 0.3, min=0.1, max=0.8, unit="mm")
-WELL_H = model.param("well_height", 4.0, min=1, max=7, unit="mm")
+ROOF_GAP = model.param("roof_gap", 0.15, min=0.05, max=0.5, unit="mm")  # air over the dome when closed
 GAUGE_HOLE = model.param("gauge_hole_diameter", 1.1, min=0.8, max=1.6, unit="mm")
 
 JAW_W = 40.0  # X
@@ -53,8 +54,12 @@ PIN_X = 14.0
 WELL_WALL = 2.5  # wall thickness either side of the well
 WELL_GAP = 0.1  # play between the LED's flange and the well
 LIP_GAP = 0.1  # air between the top of the flange and the lip that holds it down
-GUIDE_REACH = 3.0  # how far each guide wall sticks out past its jaw's face
-OPEN_GAP = 4.5  # how far apart the jaws sit when loading
+GUIDE_REACH = 4.2  # how far each guide wall sticks out past its jaw's face
+GUIDE_H = 3.0  # height of the guide walls
+ROOF_T = 2.0  # plastic above the dome
+BARREL_TOP = BODY_H - BODY_D / 2  # where the LED's straight side ends and the dome starts
+WELL_H = BODY_H + ROOF_GAP + ROOF_T
+OPEN_GAP = 6.6  # how far apart the jaws sit when loading
 
 GAP = LEG_T + LEG_CLEAR  # width of the channel a leg ends up in
 LEG_XS = tuple((i - 1.5) * LEG_PITCH for i in range(4))  # legs 1..4
@@ -134,10 +139,12 @@ def jaw_working():
                 x1 = WINDOW_X
             body += _prism(land, x0, x1)
 
-    # Half of the well the LED sits in. Up to the top of the flange it is
+    # Half of a cavity shaped like the LED. Up to the top of the flange it is
     # flange-sized; above that it narrows to the LED's body, and that step is
-    # the lip that holds the flange down once the jaws have closed. The lip's
-    # underside is a cone so it eases the flange down as the jaws meet.
+    # a lip over the flange. The cavity is closed over the top with a roof that
+    # matches the dome, so the LED is held down by its dome as well as by its
+    # flange. As the jaws close, the roof's edge rides up the dome and pushes a
+    # lifted LED back down, starting well before the lip gets there.
     inner = FLANGE_D / 2 + WELL_GAP
     lip_r = BODY_D / 2 + 0.2
     lip_z = FLANGE_T + LIP_GAP
@@ -146,14 +153,16 @@ def jaw_working():
     well = _box(-half, half, 0, JAW_D, 0, WELL_H)
     well -= bd.Pos(0, 0, lip_z / 2) * bd.Cylinder(inner, lip_z + 0.02)
     well -= bd.Pos(0, 0, lip_z + step / 2) * bd.Cone(inner, lip_r, step)
-    well -= bd.Pos(0, 0, lip_z + step + WELL_H / 2) * bd.Cylinder(lip_r, WELL_H + 0.02)
+    barrel_h = BARREL_TOP - lip_z - step + 0.02
+    well -= bd.Pos(0, 0, lip_z + step + barrel_h / 2 - 0.01) * bd.Cylinder(lip_r, barrel_h)
+    well -= bd.Pos(0, 0, BARREL_TOP) * bd.Sphere(BODY_D / 2 + ROOF_GAP)
 
-    # Guide wall: a straight wall beside the flange that sticks out past this
-    # jaw's face. The other jaw has the same wall on the other side, so the LED
-    # sits between two walls and lines up with the lands even with the jaws
-    # open. Each jaw has a notch to let the other jaw's wall in.
-    well += _box(inner, half, -GUIDE_REACH, 0, 0, WELL_H)
-    well -= _box(-half - 1, -inner + 1.1, -0.01, GUIDE_REACH + 0.15, -0.01, WELL_H + 1)
+    # Guide wall: a low straight wall beside the flange that sticks out past
+    # this jaw's face. The other jaw has the same wall on the other side, so
+    # the LED sits between two walls and lines up with the lands even with the
+    # jaws open. Each jaw has a notch to let the other jaw's wall in.
+    well += _box(inner, half, -GUIDE_REACH, 0, 0, GUIDE_H)
+    well -= _box(-half - 1, -inner + 1.1, -0.01, GUIDE_REACH + 0.15, -0.01, GUIDE_H + 0.15)
     body += well
 
     # Guide pins: one pressed in, one sliding. The mating jaw is this one turned
@@ -179,8 +188,9 @@ def straight_leg(index):
 def led_body():
     """Rough LED body: flange plus dome, sitting on z=0."""
     flange = bd.Pos(0, 0, FLANGE_T / 2) * bd.Cylinder(FLANGE_D / 2, FLANGE_T)
-    barrel = bd.Pos(0, 0, FLANGE_T + 2.6) * bd.Cylinder(BODY_D / 2, 5.2)
-    dome = bd.Pos(0, 0, FLANGE_T + 5.2) * bd.Sphere(BODY_D / 2)
+    barrel_h = BARREL_TOP - FLANGE_T
+    barrel = bd.Pos(0, 0, FLANGE_T + barrel_h / 2) * bd.Cylinder(BODY_D / 2, barrel_h)
+    dome = bd.Pos(0, 0, BARREL_TOP) * bd.Sphere(BODY_D / 2)
     return flange + barrel + dome
 
 

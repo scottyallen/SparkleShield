@@ -139,12 +139,12 @@ def jaw_working():
                 x1 = WINDOW_X
             body += _prism(land, x0, x1)
 
-    # Half of a cavity shaped like the LED. Up to the top of the flange it is
+    # Half of a round cavity for the LED. Up to the top of the flange it is
     # flange-sized; above that it narrows to the LED's body, and that step is
-    # a lip over the flange. The cavity is closed over the top with a roof that
-    # matches the dome, so the LED is held down by its dome as well as by its
-    # flange. As the jaws close, the roof's edge rides up the dome and pushes a
-    # lifted LED back down, starting well before the lip gets there.
+    # a lip over the flange. The cavity is a plain cylinder closed by a flat
+    # roof just above the top of the dome, so the LED is held down by its dome
+    # as well as by its flange. As the jaws close, the roof's edge rides up the
+    # dome and pushes a lifted LED back down, well before the lip gets there.
     inner = FLANGE_D / 2 + WELL_GAP
     lip_r = BODY_D / 2 + 0.2
     lip_z = FLANGE_T + LIP_GAP
@@ -153,9 +153,8 @@ def jaw_working():
     well = _box(-half, half, 0, JAW_D, 0, WELL_H)
     well -= bd.Pos(0, 0, lip_z / 2) * bd.Cylinder(inner, lip_z + 0.02)
     well -= bd.Pos(0, 0, lip_z + step / 2) * bd.Cone(inner, lip_r, step)
-    barrel_h = BARREL_TOP - lip_z - step + 0.02
-    well -= bd.Pos(0, 0, lip_z + step + barrel_h / 2 - 0.01) * bd.Cylinder(lip_r, barrel_h)
-    well -= bd.Pos(0, 0, BARREL_TOP) * bd.Sphere(BODY_D / 2 + ROOF_GAP)
+    bore_h = BODY_H + ROOF_GAP - lip_z - step + 0.01
+    well -= bd.Pos(0, 0, lip_z + step + bore_h / 2 - 0.01) * bd.Cylinder(lip_r, bore_h)
 
     # Guide wall: a low straight wall beside the flange that sticks out past
     # this jaw's face. The other jaw has the same wall on the other side, so

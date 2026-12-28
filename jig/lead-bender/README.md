@@ -15,7 +15,7 @@ Why and how it was designed: [docs/design.md](docs/design.md). Picture of the id
 Two jaws slide together on two guide pins. They are the same part: turn one half a turn and it mates with the other. Each jaw carries:
 
 - **Fingers** that push two of the four legs across to the other side.
-- **Half of a cavity shaped like the LED** on top. It has a lip over the LED's flange and a roof that matches the dome, so the closed jaws hold the LED down by its dome as well as by its flange. As the jaws close, the roof's edge rides up the dome and pushes a lifted LED back down.
+- **Half of a round cavity for the LED** on top. It is a plain cylinder with a lip over the LED's flange and a flat roof just above the top of the dome, so the closed jaws hold the LED down by its dome as well as by its flange. As the jaws close, the roof's edge rides up the dome and pushes a lifted LED back down.
 - **A groove** that grips the top 1mm of the legs once the jaws are closed, so that part stays straight.
 - **A guide wall** beside the well that sticks out past the jaw's face. With one from each jaw, the LED sits between two walls and lines up with the fingers even while the jaws are open.
 

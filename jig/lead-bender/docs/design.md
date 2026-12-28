@@ -75,7 +75,7 @@ The straight section is the plate's thickness, 1mm. With a 1.6mm slope the LED s
 
 Scotty asked why the holder could not be built into each half. It can, with one catch: features on a jaw only reach the LED at the end of the squeeze, after the fingers have started bending. He chose to try that first because it is the simpler tool. The fixed-holder version above stays in the branch history (commit `810f4b5`) as the fallback.
 
-As built now: two identical jaws on guide pins. Each has the fingers, half of a well with a lip over the flange, a groove for the top 1mm of the legs, and a guide wall that sticks out past its face to line the LED up while the jaws are open. Scotty then asked for a top over the LED body as well, so positioning does not rely on the lip alone: each well half now closes over the dome with a matching roof. The README describes it and the weak point to test.
+As built now: two identical jaws on guide pins. Each has the fingers, half of a well with a lip over the flange, a groove for the top 1mm of the legs, and a guide wall that sticks out past its face to line the LED up while the jaws are open. Scotty then asked for a top over the LED body as well, so positioning does not rely on the lip alone: each well half now closes over the dome. At his request the cavity is a plain cylinder with a flat roof, not shaped to the dome. The README describes it and the weak point to test.
 
 ## Left to the builder
 

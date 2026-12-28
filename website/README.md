@@ -33,7 +33,7 @@ bin/verify-live    # the live site against site/, after publishing
 
 The site is served by Cloudflare Pages at sparkleshield.com (project `sparkleshield`), and merging to `master` deploys it. When a merge touches `website/`, the `website` workflow runs `bin/check`, uploads `site/` to the Pages project with `wrangler pages deploy`, then runs `bin/verify-live` against sparkleshield.com and fails if the live site does not match. There is no build command. To redeploy without a change, run the workflow by hand on `master` (Actions, "website", "Run workflow").
 
-The workflow reads two repository secrets, `CLOUDFLARE_API_TOKEN` (a token allowed to edit Cloudflare Pages) and `CLOUDFLARE_ACCOUNT_ID`. Pull requests from forks get neither and are only checked.
+The deploy job reads two secrets, `CLOUDFLARE_API_TOKEN` (a token allowed to edit Cloudflare Pages) and `CLOUDFLARE_ACCOUNT_ID`. They live in the repository's `production` environment (Settings, Environments), which only accepts the `master` branch, so a workflow run from any other branch or from a fork cannot read them. Do not copy them to repository-level secrets: those are readable by a workflow on any branch.
 
 ## Sources
 

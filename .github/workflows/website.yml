@@ -7,9 +7,14 @@
 #   serves what is in the repository.
 # - "Run workflow" on master does the same by hand, for a redeploy.
 #
-# Needs two repository secrets: CLOUDFLARE_API_TOKEN (a token allowed to edit
-# Cloudflare Pages) and CLOUDFLARE_ACCOUNT_ID. Pull requests from forks never
-# receive them and never reach the deploy job.
+# The deploy job needs two secrets, CLOUDFLARE_API_TOKEN (a token allowed to
+# edit Cloudflare Pages) and CLOUDFLARE_ACCOUNT_ID. They are kept in the
+# "production" environment, not at repository level, and that environment only
+# accepts the master branch. That rule, set in the repository's settings, is
+# what keeps the token away from unreviewed code: a copy of this file on any
+# other branch cannot change it, and a job that names the environment from
+# another branch is refused before it starts. The `if:` on the deploy job only
+# saves starting a job that would be refused.
 name: website
 
 on:
@@ -44,6 +49,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # Holds the Cloudflare secrets and only accepts master (see the top).
+    environment:
+      name: production
+      url: https://sparkleshield.com
     # One deploy at a time, in order; a newer one waits rather than cancels.
     concurrency:
       group: website-deploy

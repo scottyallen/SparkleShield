@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparkle Shield: a 70-LED full-color matrix kit for Arduino</title>
+  <meta name="description" content="The Sparkle Shield is a solder-it-yourself Arduino shield with 70 full-color LEDs in a 7x10 matrix. Assembly instructions, the Arduino library and board files.">
+  <link rel="canonical" href="https://sparkleshield.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sparkle Shield">
+  <meta property="og:title" content="Sparkle Shield: a 70-LED full-color matrix kit for Arduino">
+  <meta property="og:description" content="The Sparkle Shield is a solder-it-yourself Arduino shield with 70 full-color LEDs in a 7x10 matrix. Assembly instructions, the Arduino library and board files.">
+  <meta property="og:url" content="https://sparkleshield.com/">
+  <meta property="og:image" content="https://sparkleshield.com/media/img-0718.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="683">
+  <meta property="og:image:alt" content="A Sparkle Shield on an Arduino with all 70 LEDs lit in a rainbow of colors">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="180x180">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="wordmark" href="/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="3.6" fill="#ff479f"/><circle cx="15" cy="5" r="3.6" fill="#ff474c"/><circle cx="25" cy="5" r="3.6" fill="#ff9447"/><circle cx="35" cy="5" r="3.6" fill="#ffe747"/><circle cx="45" cy="5" r="3.6" fill="#c4ff47"/><circle cx="55" cy="5" r="3.6" fill="#71ff47"/><circle cx="65" cy="5" r="3.6" fill="#47ff6f"/><circle cx="75" cy="5" r="3.6" fill="#47ffc2"/><circle cx="85" cy="5" r="3.6" fill="#47e8ff"/><circle cx="95" cy="5" r="3.6" fill="#4796ff"/><circle cx="5" cy="15" r="3.6" fill="#ff4789"/><circle cx="15" cy="15" r="3.6" fill="#ff5747"/><circle cx="25" cy="15" r="3.6" fill="#ffaa47"/><circle cx="35" cy="15" r="3.6" fill="#fffd47"/><circle cx="45" cy="15" r="3.6" fill="#aeff47"/><circle cx="55" cy="15" r="3.6" fill="#5bff47"/><circle cx="65" cy="15" r="3.6" fill="#47ff85"/><circle cx="75" cy="15" r="3.6" fill="#47ffd8"/><circle cx="85" cy="15" r="3.6" fill="#47d2ff"/><circle cx="95" cy="15" r="3.6" fill="#4780ff"/><circle cx="5" cy="25" r="3.6" fill="#ff4773"/><circle cx="15" cy="25" r="3.6" fill="#ff6d47"/><circle cx="25" cy="25" r="3.6" fill="#ffc047"/><circle cx="35" cy="25" r="3.6" fill="#eaff47"/><circle cx="45" cy="25" r="3.6" fill="#98ff47"/><circle cx="55" cy="25" r="3.6" fill="#47ff49"/><circle cx="65" cy="25" r="3.6" fill="#47ff9b"/><circle cx="75" cy="25" r="3.6" fill="#47ffee"/><circle cx="85" cy="25" r="3.6" fill="#47bcff"/><circle cx="95" cy="25" r="3.6" fill="#476aff"/><circle cx="5" cy="35" r="3.6" fill="#ff475d"/><circle cx="15" cy="35" r="3.6" fill="#ff8347"/><circle cx="25" cy="35" r="3.6" fill="#ffd647"/><circle cx="35" cy="35" r="3.6" fill="#d4ff47"/><circle cx="45" cy="35" r="3.6" fill="#82ff47"/><circle cx="55" cy="35" r="3.6" fill="#47ff5f"/><circle cx="65" cy="35" r="3.6" fill="#47ffb1"/><circle cx="75" cy="35" r="3.6" fill="#47f9ff"/><circle cx="85" cy="35" r="3.6" fill="#47a6ff"/><circle cx="95" cy="35" r="3.6" fill="#4754ff"/><circle cx="5" cy="45" r="3.6" fill="#ff4747"/><circle cx="15" cy="45" r="3.6" fill="#ff9a47"/><circle cx="25" cy="45" r="3.6" fill="#ffec47"/><circle cx="35" cy="45" r="3.6" fill="#beff47"/><circle cx="45" cy="45" r="3.6" fill="#6cff47"/><circle cx="55" cy="45" r="3.6" fill="#47ff75"/><circle cx="65" cy="45" r="3.6" fill="#47ffc7"/><circle cx="75" cy="45" r="3.6" fill="#47e3ff"/><circle cx="85" cy="45" r="3.6" fill="#4790ff"/><circle cx="95" cy="45" r="3.6" fill="#5047ff"/><circle cx="5" cy="55" r="3.6" fill="#ff5d47"/><circle cx="15" cy="55" r="3.6" fill="#ffb047"/><circle cx="25" cy="55" r="3.6" fill="#fbff47"/><circle cx="35" cy="55" r="3.6" fill="#a8ff47"/><circle cx="45" cy="55" r="3.6" fill="#56ff47"/><circle cx="55" cy="55" r="3.6" fill="#47ff8b"/><circle cx="65" cy="55" r="3.6" fill="#47ffdd"/><circle cx="75" cy="55" r="3.6" fill="#47cdff"/><circle cx="85" cy="55" r="3.6" fill="#477aff"/><circle cx="95" cy="55" r="3.6" fill="#6647ff"/><circle cx="5" cy="65" r="3.6" fill="#ff7347"/><circle cx="15" cy="65" r="3.6" fill="#ffc647"/><circle cx="25" cy="65" r="3.6" fill="#e5ff47"/><circle cx="35" cy="65" r="3.6" fill="#92ff47"/><circle cx="45" cy="65" r="3.6" fill="#47ff4e"/><circle cx="55" cy="65" r="3.6" fill="#47ffa1"/><circle cx="65" cy="65" r="3.6" fill="#47fff3"/><circle cx="75" cy="65" r="3.6" fill="#47b7ff"/><circle cx="85" cy="65" r="3.6" fill="#4764ff"/><circle cx="95" cy="65" r="3.6" fill="#7c47ff"/></svg>Sparkle Shield</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+        <li><a href="/" aria-current="page">Home</a></li>
+        <li><a href="/instructions/">Instructions</a></li>
+        <li><a href="/animation-editor/">Animation editor</a></li>
+        <li><a href="https://github.com/scottyallen/SparkleShield">GitHub</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main>
+<h1>Sparkle Shield</h1>
+<p class="lede">An Arduino shield with 70 full-color LEDs in a 7x10 matrix, sold as a kit you solder yourself.</p>
+<div class="note">
+  <p>The kit was sold from 2015 to 2016 and is no longer made. This site keeps the instructions, library and board files available for anyone who has one.</p>
+</div>
+
+<figure>
+  <a href="/media/img-0718.jpg"><img src="/media/img-0718.jpg" width="1024" height="683" alt="A Sparkle Shield on an Arduino in a dark room, all 70 LEDs lit in a rainbow of colors" decoding="async"></a>
+</figure>
+
+<ul class="next">
+  <li><a href="/instructions/">Assembly instructions</a><span>Parts, soldering step by step, programming, troubleshooting.</span></li>
+  <li><a href="https://github.com/scottyallen/SparkleShield/raw/master/arduino/SparkleShield.zip">Arduino library (SparkleShield.zip)</a><span>Install it with Sketch -&gt; Include Library -&gt; Add .ZIP Library. It needs the FastLED library too.</span></li>
+  <li><a href="/animation-editor/">Animation editor</a><span>Draw frames in a sprite editor and turn them into a sketch for the shield.</span></li>
+  <li><a href="https://github.com/scottyallen/SparkleShield">Source code and board files</a><span>Library source, example sketches and the Eagle PCB files, on GitHub.</span></li>
+</ul>
+
+<h2 id="at-a-glance">At a glance<a class="anchor" href="#at-a-glance" aria-label="Link to this section">#</a></h2>
+<dl class="facts wide">
+  <dt>LEDs</dt>
+  <dd>70 individually programmable full-color LEDs in a 7x10 matrix</dd>
+  <dt>LED type</dt>
+  <dd>Sparkle Pixel through-hole LEDs, software compatible with NeoPixel and WS2811/WS2812</dd>
+  <dt>Works with</dt>
+  <dd>Arduino Uno (all revisions), Leonardo, Mega 2560, 1280 and ADK (all revisions), Duemilanove and Diecimila w/ATmega328</dd>
+  <dt>Data pin</dt>
+  <dd>Pin 6 by default; cut a trace to use nearly any other pin</dd>
+  <dt>Power</dt>
+  <dd>From the Arduino's USB port at reduced brightness, or an external 5V supply through the screw terminal for full brightness</dd>
+  <dt>Chaining</dt>
+  <dd>Connect DI on the second shield to DO on the first; around 5 boards before RAM gets tight, depending on the Arduino</dd>
+  <dt>In the kit</dt>
+  <dd>
+    <ul>
+      <li>70 LEDs</li>
+      <li>1 circuit board</li>
+      <li>1 40 pin header</li>
+      <li>1 ten pin header socket</li>
+      <li>2 eight pin header sockets</li>
+      <li>1 six pin header socket</li>
+      <li>1 screw terminal</li>
+    </ul>
+  </dd>
+  <dt>Assembly time</dt>
+  <dd>2 to 3 hours, depending on soldering experience</dd>
+  <dt>Software</dt>
+  <dd>Arduino IDE, the <a href="https://github.com/FastLED/FastLED">FastLED</a> library and the Sparkle Shield library</dd>
+</dl>
+
+<h2 id="description">Description<a class="anchor" href="#description" aria-label="Link to this section">#</a></h2>
+<p>The Sparkle Shield is an add-on shield for Arduino that has 70 individually programmable full color LEDs arranged in a 7x10 matrix. It comes as an unassembled kit that you can solder yourself with a few basic tools. The Sparkle Shield comes with a bunch of cool animations, but it's also easy to program your own using the free Arduino development kit (compatible with PC/Mac/Linux) and the Sparkle Shield Arduino library.</p>
+<p>It uses Sparkle Pixel intelligent through-hole LEDs that are software compatible with the NeoPixel and WS2811/WS2812 LEDs. They have a built in IC which makes controlling them with an arduino a breeze.</p>
+<p>It's incredibly bright - setting it to just 20% brightness is enough to make you squint. It can be powered straight from your USB port if you keep the LEDs below their maximum brightness, but it also comes with a screw terminal for an external power supply if you want to crank it all the way up to max - this one goes to 11!</p>
+<p>The kit comes with two types of headers to use to plug it into your arduino. You can use the stackable headers to allow you to plug in other sensors or outputs, or you can go for a more streamlined look with the nonstackable headers.</p>
+<p>By default it uses pin 6 on the arduino, but you can cut a trace and use nearly any other pin if you need to customize it.</p>
+<p>If you want even more sparkle, you can chain multiple shields together. Just connect the DI pin on the second shield to the DO of the first shield, and connect ground and power to both boards. You can chain as many as you like, though after 5 boards or so you may run into RAM limitations, depending on your arduino.</p>
+<p>Assembly time takes around 2-3 hours, depending on your soldering experience.</p>
+<p>Comes with optional stackable headers to allow you plug in aother things to your arduino, and a connector for using an external power supply.</p>
+<p>Compatibility:</p>
+<ul>
+  <li>Arduino Uno (all revisions)</li>
+  <li>Arduino Leonardo</li>
+  <li>Arduino Mega 2560, 1280 and ADK (all revisions)</li>
+  <li>Arduino Duemilanove and Diecimila w/ATmega328 chip</li>
+</ul>
+<p>Note: Arduino and soldering tools not included.</p>
+<p class="license"><a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/"><img src="/media/cc-by-sa-4.0-88x31.png" width="88" height="31" alt="Creative Commons License" loading="lazy" decoding="async"></a><br>The Sparkle Shield is open hardware. The design and code is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+
+<h2 id="photos">Photos<a class="anchor" href="#photos" aria-label="Link to this section">#</a></h2>
+<ul class="gallery wide">
+  <li><a href="/media/img-0732.jpg"><img src="/media/img-0732.jpg" width="1024" height="680" alt="The shield standing upright on an Arduino, LEDs lit in bands of color and reflected in a glossy black surface" loading="lazy" decoding="async"></a></li>
+  <li><a href="/media/sparkle-shield-animation.gif"><img src="/media/sparkle-shield-animation.gif" width="480" height="270" alt="Animation of the shield running a shifting rainbow pattern across its 7 by 10 grid of LEDs" loading="lazy" decoding="async"></a></li>
+  <li><a href="/media/img-0794.jpg"><img src="/media/img-0794.jpg" width="1024" height="683" alt="Every part of the kit laid out on black: the circuit board, a strip of header pins, header sockets, a green screw terminal and rows of LEDs" loading="lazy" decoding="async"></a></li>
+  <li><a href="/media/img-0543.jpg"><img src="/media/img-0543-1600.jpg" width="1600" height="1067" alt="A finished shield on an Arduino, seen from above at an angle, with all 70 LEDs lit" loading="lazy" decoding="async"></a></li>
+</ul>
+<p>Select a photo to open it at full size. The <a href="/instructions/">instructions</a> have a photo of every assembly step.</p>
+  </main>
+  <footer class="site-footer">
+    <div class="inner">
+      <p>The Sparkle Shield was designed by Scotty Allen and sold as a kit in 2015 and 2016. It is open hardware.</p>
+      <p>Library, example sketches and board files: <a href="https://github.com/scottyallen/SparkleShield">github.com/scottyallen/SparkleShield</a></p>
+    </div>
+  </footer>
+</body>
+</html>

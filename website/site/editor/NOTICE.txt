@@ -1,0 +1,38 @@
+Sparkle Shield animation editor
+===============================
+
+This folder is a copy of the built Piskel sprite editor as modified by Scotty
+Allen for the Sparkle Shield. Piskel is by Julian Descottes and contributors.
+
+  Upstream Piskel:        https://github.com/piskelapp/piskel
+  Sparkle Shield fork:    https://github.com/scottyallen/piskel
+  Copied from:            branch gh-pages, commit
+                          989822576a62c6fcb844b09d06941f2c4e3e4171 ("Deploy",
+                          2016-09-22), which is the build of master commit
+                          cb9b79b57f5054a29bce47511485d42ffd8d69ed
+  License:                GNU Affero General Public License, version 3 or
+                          later (see LICENSE.txt). The complete source code is in
+                          the fork repository above.
+
+What the fork adds to Piskel: new sprites default to 10x7 pixels, and the GIF
+export panel has a "Download header file" button that saves the animation as
+an Arduino sketch (.ino) for the Sparkle Shield library.
+
+Only the files needed to run the 2016-09-22 build were copied: index.html, the
+2016-09-22 minified script and stylesheet, fonts, images (minus img/unused/),
+and the GIF worker. The 2016-01-13 build, the unminified script, the
+piskelapp.com partials and the GitHub Pages CNAME file were left out.
+
+Changes made on 2026-12-27 for sparkleshield.com, all in index.html:
+  - page title and icon
+  - a link back to the site and a "Source (AGPL)" link in the header bar
+  - the "Get public URL" button is hidden: it uploaded the GIF to
+    piskel-imgstore-b.appspot.com, which no longer exists, so the feature
+    does not work
+Nothing else was changed. The editor loads nothing from other sites.
+
+The minified script also bundles third-party libraries (among them jQuery, Bootstrap, Q,
+jQuery UI, gif.js, JSZip, zlib.js, Spectrum, TinyColor and setImmediate). The
+build stripped their license comments; they are kept in the unminified
+src/js/lib/ folder of the fork repository and in the unminified build on its
+gh-pages branch.

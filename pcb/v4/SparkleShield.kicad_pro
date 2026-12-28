@@ -703,8 +703,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "SparkleShield.kicad_sch",
-        "name": "SparkleShield",
+        "filename": "esp8266-led.kicad_sch",
+        "name": "esp8266-led",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ],

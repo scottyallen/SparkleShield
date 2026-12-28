@@ -64,7 +64,7 @@ SJ1, SJ2, DI, DO and JP1 sit at their v3 positions, with two small exceptions:
 
 ## Verification (all scripted, see `scripts/`)
 
-- **ERC:** 0 violations. **DRC:** `kicad-cli pcb drc --schematic-parity --refill-zones --severity-all` gives 0 violations, 0 unconnected and 0 parity issues, with every warning enabled.
+- **ERC:** 0 violations. **DRC:** `kicad-cli pcb drc --schematic-parity --severity-all` gives 0 violations, 0 unconnected and 0 parity issues, with every warning enabled. The same result came from `--refill-zones` earlier in the build. On the final board, kicad-cli 10.0.5 aborts inside `--refill-zones` (a macOS Swift array fault), so the final check ran on the zone fill that `gen_pcb.py` saves with the project rules. `build.sh` falls back automatically.
 - **Rules:** 2 layers, 1.6 mm, JLCPCB class.
   - Track/space 0.2 mm minimum. Data tracks are 0.25 mm, GND stubs 0.4 mm, cap stubs 0.5 mm and the 5V track 0.8 mm.
   - Vias 0.6 mm pad / 0.3 mm drill, tented both sides.

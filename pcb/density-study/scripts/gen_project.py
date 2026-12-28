@@ -1,14 +1,14 @@
-"""Write SparkleShield.kicad_pro from project_template.json with JLCPCB-class rules."""
+"""Write DensityStudy.kicad_pro from project_template.json with JLCPCB-class rules."""
 import json
 import os
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'SparkleShield.kicad_pro')
+OUT = os.path.join(HERE, '..', 'DensityStudy.kicad_pro')
 
 d = json.load(open(os.path.join(HERE, 'project_template.json')))
-d['meta']['filename'] = 'SparkleShield.kicad_pro'
-d['sheets'] = [[str(uuid.uuid5(uuid.NAMESPACE_URL, 'sparkleshield-sheet-root')), 'Root']]
+d['meta']['filename'] = 'DensityStudy.kicad_pro'
+d['sheets'] = [[str(uuid.uuid5(uuid.NAMESPACE_URL, 'densitystudy-sheet-root')), 'Root']]
 r = d['board']['design_settings']['rules']
 r.update({
     'min_clearance': 0.2,
@@ -31,3 +31,31 @@ d['net_settings']['classes'] = [cls, power]
 d['net_settings']['netclass_patterns'] = [{'netclass': 'Power', 'pattern': p} for p in ('VCC', 'GND', 'ARD_5V')]
 json.dump(d, open(OUT, 'w'), indent=2)
 print('wrote', OUT)
+
+# Study rule beyond the fab minimums: pads of different LEDs keep the 0.5 mm
+# hand-solder gap (the lattice search's primary rule), checked by DRC.
+DRU = os.path.join(HERE, '..', 'DensityStudy.kicad_dru')
+open(DRU, 'w').write('''(version 1)
+(rule "LED pad gap"
+  (constraint clearance (min 0.5mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('D*') && B.memberOfFootprint('D*')"))
+''')
+print('wrote', DRU)
+
+# kicad-cli 10.0.5 on macOS crashes in "pcb drc" (Swift "Array index out of
+# range") when the project has no schematic. The study has no schematic, so
+# write an empty stub sheet; DRC is run without --schematic-parity.
+SCH = os.path.join(HERE, '..', 'DensityStudy.kicad_sch')
+open(SCH, 'w').write('''(kicad_sch
+\t(version 20250114)
+\t(generator "eeschema")
+\t(generator_version "10.0")
+\t(uuid "%s")
+\t(paper "A4")
+\t(title_block (title "Sparkle Shield density study (no schematic: board-only study)"))
+\t(lib_symbols)
+\t(sheet_instances (path "/" (page "1")))
+\t(embedded_fonts no)
+)
+''' % d['sheets'][0][0])
+print('wrote', SCH)

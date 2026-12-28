@@ -1,0 +1,11 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "45fdcdd1-90d3-555f-a8b6-0ac67f398e2e")
+	(paper "A4")
+	(title_block (title "Sparkle Shield density study (no schematic: board-only study)"))
+	(lib_symbols)
+	(sheet_instances (path "/" (page "1")))
+	(embedded_fonts no)
+)

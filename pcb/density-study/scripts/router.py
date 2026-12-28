@@ -68,18 +68,27 @@ class Grid:
             self.own[L][self._mask(poly.buffer(clr_track + self.tw / 2 + SAFETY))] = -1
             self.vown[L][self._mask(poly.buffer(clr_via + self.vd / 2 + SAFETY))] = -1
 
+    def add_via_keepout(self, poly, clr_via):
+        """Only vias must keep away (e.g. hole-to-hole from a plated hole)."""
+        for L in LAYERS:
+            self.vown[L][self._mask(poly.buffer(clr_via + self.vd / 2 + SAFETY))] = -1
+
     def add_outside(self, outline, clr_track, clr_via):
         """Everything outside the board outline (shrunk by the clearances) is a keepout."""
         for L in LAYERS:
             self.own[L][~self._mask(outline.buffer(-(clr_track + self.tw / 2 + SAFETY)))] = -1
             self.vown[L][~self._mask(outline.buffer(-(clr_via + self.vd / 2 + SAFETY)))] = -1
 
+    def via_ok(self, net, x, y):
+        j, i = self.cell(x, y)
+        return all(self.vown[L][j, i] in (0, net) for L in LAYERS)
+
     def cell(self, x, y):
         return int(round(y / GRID)), int(round(x / GRID))
 
     # ------------------------------------------------------------ routing
     def route(self, net, start, goals, start_layers=('B',), goal_layers=('B',), via_cost=40,
-              layer_cost=None, max_expand=2_000_000, allow_via=True, prefer=None):
+              layer_cost=None, max_expand=2_000_000, allow_via=True, prefer=None, mask=None):
         """A* from start (x, y) to any of goals [(x, y)] (or a callable goal test).
 
         Returns a list of (layer, x, y) nodes, or None.
@@ -89,6 +98,11 @@ class Grid:
         own, vown = self.own, self.vown
         ok = {L: (own[L] == 0) | (own[L] == net) for L in LAYERS}
         vok = (((vown['F'] == 0) | (vown['F'] == net)) & ((vown['B'] == 0) | (vown['B'] == net)))
+        if mask is not None:          # optional corridor: cells the route may use (array or {layer: array})
+            if not isinstance(mask, dict):
+                mask = {L: mask for L in LAYERS}
+            ok = {L: ok[L] & mask[L] for L in LAYERS}
+            vok = vok & mask['F'] & mask['B']
         if callable(goals):
             goal_test = goals
             gcells = []
@@ -144,6 +158,45 @@ class Grid:
                     came[(L2, j, i)] = (L, j, i)
                     heapq.heappush(openq, (ng + h(j, i), ng, L2, j, i))
         return None
+
+
+def _clear(okL, a, b):
+    """True when every raster cell along segment a-b (grid indices) is allowed."""
+    (j0, i0), (j1, i1) = a, b
+    n = int(max(abs(j1 - j0), abs(i1 - i0)) * 3) + 1
+    for t in range(n + 1):
+        j = j0 + (j1 - j0) * t / n
+        i = i0 + (i1 - i0) * t / n
+        # the cells around a fractional point: all must be allowed
+        for jj in {math.floor(j), math.ceil(j)}:
+            for ii in {math.floor(i), math.ceil(i)}:
+                if not okL[jj, ii]:
+                    return False
+    return True
+
+
+def smooth(grid, net, path):
+    """String-pull each same-layer run of an A* path: keep a vertex only where
+    the straight line to a later one would leave the allowed cells."""
+    ok = {L: (grid.own[L] == 0) | (grid.own[L] == net) for L in LAYERS}
+    out, k = [], 0
+    while k < len(path):
+        L = path[k][0]
+        m = k
+        while m + 1 < len(path) and path[m + 1][0] == L:
+            m += 1
+        run = [(int(round(y / GRID)), int(round(x / GRID))) for _, x, y in path[k:m + 1]]
+        keep = [0]
+        a = 0
+        while a < len(run) - 1:
+            b = len(run) - 1
+            while b > a + 1 and not _clear(ok[L], run[a], run[b]):
+                b -= 1
+            keep.append(b)
+            a = b
+        out += [path[k + idx] for idx in keep]
+        k = m + 1
+    return out
 
 
 def path_to_items(path):

@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "SK6812MINI-E reverse-mount RGB LED, hand-solder variant of LED_SMD:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount: pads lengthened outward to 4.0 mm from centre (inner edge and cutout unchanged). Pad numbers follow the stock KiCad symbol LED:SK6812MINI-E (1 VSS/GND, 2 DIN, 3 VDD, 4 DOUT). Silkscreen dot + chamfer mark the GND lead, which is the lead with the cut corner on the real part.")
+	(descr "SK6812MINI-E reverse-mount RGB LED, hand-solder variant of LED_SMD:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount: pads lengthened outward to 4.0 mm from centre (inner edge and cutout unchanged). Pad numbers follow the stock KiCad symbol LED:SK6812MINI-E (1 VSS/GND, 2 DIN, 3 VDD, 4 DOUT). F.Fab chamfer marks the GND lead (density-study copy: the silkscreen dot is removed because at this pitch it lands on the neighbouring LED's VDD pad), which is the lead with the cut corner on the real part.")
 	(tags "RGB LED NeoPixel Mini addressable reverse mount hand solder")
 	(property "Reference" "REF**"
 		(at 0 -2.8 0)
@@ -332,17 +332,6 @@
 		)
 		(layer "F.SilkS")
 		(uuid "07ea4fdf-71fc-5ebf-b507-85f4c72e08e2")
-	)
-	(fp_circle
-		(center -1 2.4)
-		(end -0.75 2.4)
-		(stroke
-			(width 0.1)
-			(type solid)
-		)
-		(fill yes)
-		(layer "F.SilkS")
-		(uuid "8f2fb09a-580e-5b0b-bb77-fdbc326f6b23")
 	)
 	(fp_text user "G"
 		(at -3.06 0.75 0)

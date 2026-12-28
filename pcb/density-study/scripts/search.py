@@ -299,7 +299,7 @@ def instances(quick, square):
     if square:
         st, st2 = (1.0, 15) if quick else (0.5, 5)
     else:
-        st, st2 = (2.0, 45) if quick else (1.0, 15)
+        st, st2 = (2.0, 45) if quick else (1.0, 45)
     for t in np.arange(0, 90 + 1e-9, st):
         yield 'uniform', (float(t), float(t))
     for pat in ('checker', 'rowalt', 'colalt'):
@@ -373,7 +373,8 @@ def main():
     ap.add_argument('--out', default='search.json')
     args = ap.parse_args()
     os.makedirs(OUT_DIR, exist_ok=True)
-    out = {}
+    path = os.path.join(OUT_DIR, args.out)
+    out = json.load(open(path)) if os.path.exists(path) else {}   # resume
     t0 = time.time()
 
     def log(s):
@@ -407,6 +408,8 @@ def main():
         k = f"{variant}|gap{rules.pad_gap}|hdr{rules.hdr_plastic}|{'sq' if square else 'nsq'}" + \
               ('|netaware' if rules.net_aware else '')
         if args.only and args.only not in k:
+            continue
+        if k in out:
             continue
         top, allr = run(variant, rules, square, args.quick, log)
         out[k] = dict(rules=rules.__dict__, top=top[:6],

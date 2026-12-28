@@ -1,0 +1,4 @@
+(version 1)
+(rule "LED pad gap"
+  (constraint clearance (min 0.5mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('D*') && B.memberOfFootprint('D*')"))

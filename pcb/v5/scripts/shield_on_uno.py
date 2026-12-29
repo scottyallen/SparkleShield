@@ -20,6 +20,8 @@ import build123d as bd
 from cad import model, step
 from cad.build123d import leaves
 
+import layout
+
 HERE = Path(__file__).resolve().parent
 SHIELD_STEP = HERE / "../build/onuno/SparkleShield-v5.step"
 UNO_STEP = Path(os.environ.get("UNO_STEP", Path.home() / "code/sparkleshield-assets/arduino-uno-model/out/Arduino_UNO_R3.step"))
@@ -32,7 +34,9 @@ UNO_STEP = Path(os.environ.get("UNO_STEP", Path.home() / "code/sparkleshield-ass
 D0_SHIELD = (103.81, 56.35)
 D0_UNO = (63.5, 50.8)
 UNO_PCB_TOP = 1.595
-STACK_GAP = 11.04  # shield underside above the Uno PCB top: 8.5 mm socket + 2.54 mm header plastic
+# Shield underside above the Uno PCB top: 8.5 mm socket + the tall header's
+# 6.0 mm double insulator (14.5 mm), the one figure in layout.py.
+STACK_GAP = layout.STACK_GAP
 UNO_AT = (D0_SHIELD[0] + D0_UNO[1], -(D0_SHIELD[1] + D0_UNO[0]), -STACK_GAP - UNO_PCB_TOP)
 
 UNO_CONNECTORS = {"X1": "barrel_jack", "X2": "usb_b_socket", "IOL0": "socket_digital_low", "IOH0": "socket_digital_high",

@@ -45,11 +45,14 @@ for side in front back; do
   rsvg-convert -w 2000 -b white -o renders/layout-$side.png build/layout-$side-board.svg
 done
 
-# 3D renders: every part carries a model (the bent LEDs, stock pin headers, terminal).
+# 3D renders: every part carries a model (the bent LEDs, XFCN PZ254V-21 tall
+# double-insulator headers, terminal).
 r() { nice kicad-cli pcb render --quality high "$@" $PCB 2>&1 | grep -i -e error -e fail || true; }
 r --side top -w 2400 -h 1800 -o renders/top-3d.png
 r --side bottom -w 2400 -h 1800 -o renders/bottom-3d.png
 r --side top --perspective --rotate '-35,0,25' --zoom 0.9 -w 2400 -h 1800 -o renders/perspective-front.png
 # Low side view along the rows: shows the legs' zigzag and the LEDs standing on them.
-r --side front --perspective --rotate '-80,0,15' --zoom 1.6 -w 2400 -h 1800 -o renders/perspective-low.png
+r --side top --perspective --rotate '-82,0,12' --zoom 1.5 -w 2400 -h 1800 -o renders/perspective-low.png
+# Edge-on view from just below the board: shows the tall headers' two stacked insulators.
+r --side top --perspective --rotate '-97,0,80' --zoom 1.1 -w 2400 -h 1800 -o renders/perspective-headers.png
 ls fab renders

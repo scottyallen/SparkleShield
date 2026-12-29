@@ -714,7 +714,7 @@
 		)
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step"
+	(model "${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x08_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ"
 		(offset
 			(xyz 3.81 63.5 -1.6)
 		)
@@ -725,7 +725,7 @@
 			(xyz 0 180 0)
 		)
 	)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x10_P2.54mm_Vertical.step"
+	(model "${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x10_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ"
 		(offset
 			(xyz 3.81 41.656 -1.6)
 		)
@@ -736,7 +736,7 @@
 			(xyz 0 180 0)
 		)
 	)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x06_P2.54mm_Vertical.step"
+	(model "${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x06_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ"
 		(offset
 			(xyz 52.07 63.5 -1.6)
 		)
@@ -747,7 +747,7 @@
 			(xyz 0 180 0)
 		)
 	)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step"
+	(model "${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x08_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ"
 		(offset
 			(xyz 52.07 45.72 -1.6)
 		)

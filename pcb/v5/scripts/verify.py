@@ -21,9 +21,13 @@ Usage: <kicad python> scripts/verify.py [board.kicad_pcb]   (default: pcb/v5/Spa
    scale, and each leg, placed from led_geometry.py through the model and
    footprint transforms, comes through the board at the centre of its own
    pad, with room in the drill.
-6. Uno clearance (a report, not a pass/fail check): which through-hole pads
-   sit over the Uno's USB-B shell and barrel jack in plan view, and the
-   vertical room there with ordinary headers.
+6. Uno clearance: which through-hole pads sit over the Uno's USB-B shell and
+   barrel jack in plan view, and the vertical room left under them with the
+   headers J1 carries (tall XFCN header models: underside layout.STACK_GAP
+   above the Uno PCB; anything else: layout.STACK_GAP_STD) for a
+   lead trimmed to led_geometry.LEG_BELOW plus a layout.JOINT_EXTRA solder
+   blob. Fails if that room is under CLEAR_MIN. The ordinary-header figure
+   is printed for comparison.
 7. Supply copper (a report): width of the front VCC pour strip beside each
    column and of the top and bottom margins.
 Exits non-zero if a check fails.
@@ -42,6 +46,7 @@ PROJ = layout.PROJ
 BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(PROJ, 'SparkleShield.kicad_pcb')
 X0, Y0, W, H = layout.X0, layout.Y0, layout.W, layout.H
 POS_TOL = 0.01
+CLEAR_MIN = 0.5   # vertical room required over the USB-B shell and barrel jack, mm
 MODEL = '${KIPRJMOD}/SparkleShield.3dshapes/LED_WS2812D-F5_Zigzag.step'
 
 board = pcbnew.LoadBoard(BOARD)
@@ -326,14 +331,25 @@ check(not bad, 'every LED leg comes through the centre of its own pad (worst %.6
       + (' (bad: %s)' % bad[:5] if bad else ''))
 check(worst[0] <= POS_TOL, 'leg-to-pad error <= %.2f mm' % POS_TOL)
 
-# ---------------------------------------------------------------- 6. Uno clearance (report)
-print('== 6. over the Uno with ordinary headers (report)')
-print('   shield underside %.2f mm above the Uno; USB-B shell %.1f mm tall (%.2f mm room), barrel jack %.1f mm '
-      '(%.2f mm room)' % (layout.STACK_GAP, layout.USB_H, layout.STACK_GAP - layout.USB_H, layout.JACK_H,
-                          layout.STACK_GAP - layout.JACK_H))
-print('   through-hole leads and their solder joints stick out of the underside (the LED model trims them to '
-      '%.1f mm), so any through-hole pad over these parts is a clash' % g.LEG_BELOW)
-for kname, (x0, y0, x1, y1) in (('USB-B shell', layout.USB_KEEPOUT), ('barrel jack', layout.JACK_KEEPOUT)):
+# ---------------------------------------------------------------- 6. Uno clearance
+print('== 6. over the Uno')
+joint = g.LEG_BELOW + layout.JOINT_EXTRA   # lowest point of a through-hole joint under the board
+hdr_models = [m.m_Filename for m in fps['J1'].Models()]
+tall = len(hdr_models) == 4 and all('XFCN_PZ254V-21' in f for f in hdr_models)
+stack = layout.STACK_GAP if tall else layout.STACK_GAP_STD
+print('   J1 headers: %s; shield underside %.2f mm above the Uno PCB (%.2f mm with an ordinary header)'
+      % ('tall XFCN PZ254V-21 (6.0 mm insulator)' if tall else 'NOT the tall header: %s' % hdr_models,
+         stack, layout.STACK_GAP_STD))
+print('   lowest point of a through-hole joint: lead trimmed to %.1f mm + %.1f mm solder = %.1f mm below the board'
+      % (g.LEG_BELOW, layout.JOINT_EXTRA, joint))
+
+
+def key(r):
+    return (r.rstrip('0123456789'), int(r[len(r.rstrip('0123456789')):] or 0))
+
+
+for kname, (x0, y0, x1, y1), h in (('USB-B shell', layout.USB_KEEPOUT, layout.USB_H),
+                                   ('barrel jack', layout.JACK_KEEPOUT, layout.JACK_H)):
     K = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     over = {}
     for p in board.GetPads():
@@ -342,12 +358,14 @@ for kname, (x0, y0, x1, y1) in (('USB-B shell', layout.USB_KEEPOUT), ('barrel ja
         if any(plan_dist(poly, K) == 0.0 for poly in pad_polys(p, pcbnew.B_Cu)):
             ref = p.GetParentFootprint().GetReference()
             over.setdefault(ref, []).append(p.GetNumber())
-
-    def key(r):
-        return (r.rstrip('0123456789'), int(r[len(r.rstrip('0123456789')):] or 0))
-    print('   %s (x %.2f..%.2f, y %.2f..%.2f): %d pads over it: %s' % (
-        kname, x0, x1, y0, min(y1, H), sum(len(v) for v in over.values()),
+    print('   %s (%.1f mm tall; x %.2f..%.2f, y %.2f..%.2f): %d pads over it: %s' % (
+        kname, h, x0, x1, y0, min(y1, H), sum(len(v) for v in over.values()),
         ', '.join('%s (pin %s)' % (r, ','.join(sorted(over[r]))) for r in sorted(over, key=key))))
+    bare = stack - h
+    room = bare - joint
+    print('      room: bare board %.2f mm, bare lead tip %.2f mm, joint with solder %.2f mm '
+          '(ordinary header: joint %.2f mm)' % (bare, bare - g.LEG_BELOW, room, layout.STACK_GAP_STD - h - joint))
+    check(not over or room >= CLEAR_MIN, 'joints over the %s clear it by %.2f mm (>= %.1f mm)' % (kname, room, CLEAR_MIN))
 
 # ---------------------------------------------------------------- 7. supply copper (report)
 print('== 7. front VCC pour widths (report)')

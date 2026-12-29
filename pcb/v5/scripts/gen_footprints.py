@@ -3,8 +3,8 @@
 Footprints:
   Arduino_UNO_R3_Shield_v3                  the 32 Arduino header pads at the
       exact positions of the v3 Eagle package UNO_R3_SHIELD_NOLABELS, numbered
-      like the stock MCU_Module:Arduino_UNO_R3 symbol, with KiCad's stock
-      single-insulator pin header models seated as on v3: plastic against the
+      like the stock MCU_Module:Arduino_UNO_R3 symbol, with the tall
+      (6.0 mm double insulator) header models v4 uses: plastic against the
       back, long pins pointing down into the Uno.
   TerminalBlock_1x02_P2.54mm_Horizontal_NoPegs  JP1, the external 5V terminal.
   WirePad_D1.6mm_Drill0.9mm                 v3's "1,6/0,9" wire pad.
@@ -38,11 +38,13 @@ IOH_PADS = range(23, 33)        # D8, D9, ..., SDA, SCL
 # The four header pieces: (pins, pin x, Eagle y of pin 1). Pins run toward -y
 # in Eagle (toward +y in footprint coordinates) at layout.HEADER_PITCH.
 HEADER_PIECES = ((8, 3.81, 63.5), (10, 3.81, 41.91 - IOH_FIX), (6, 52.07, 63.5), (8, 52.07, 45.72))
-# KiCad's stock single-insulator (2.54 mm) male header models. v5 uses ordinary
-# headers like v3 (the LEDs are on the front). The LED solder joints under the
-# board still sit over the Uno's USB-B shell and barrel jack; verify.py lists
-# them and the README reports the clearance.
-HDR_MODEL = '${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical.step'
+# The XFCN PZ254V-21-40-A60-1500 tall header (6.0 mm double insulator), as v4.
+# Its STEP models (gzip-compressed .stpZ) were made by v4's make_tall_header.py
+# and copied into this project's SparkleShield.3dshapes, in the same frame as
+# KiCad's stock PinHeader_1xNN_P2.54mm_Vertical. With ordinary headers the LED
+# legs under the board would hit the Uno's USB-B shell and barrel jack; the
+# tall header lifts the shield 3.46 mm (verify.py reports the clearance).
+HDR_MODEL = '${KIPRJMOD}/SparkleShield.3dshapes/PinHeader_1x%02d_P2.54mm_Vertical_XFCN_PZ254V-21-A60-1500.stpZ'
 
 
 _UID = [0]
@@ -138,10 +140,12 @@ def arduino_footprint():
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run
     # along +y in footprint coordinates; 3D offsets use y-up, hence -y.
-    # The models are KiCad's stock PinHeader_1xNN_P2.54mm_Vertical, turned
-    # over (180 deg about y) and dropped by the board thickness, so the
-    # insulator sits against the back of the board and the short pins come up
-    # through it to be soldered on the front.
+    # The models are the XFCN PZ254V-21-40-A60-1500 tall header (6.0 mm
+    # double insulator), made by v4's make_tall_header.py in the same frame as
+    # KiCad's stock PinHeader_1xNN_P2.54mm_Vertical, so the stock offset and
+    # rotation (turned over 180 deg about y, dropped by the board thickness)
+    # put the upper insulator against the back of the board and the short
+    # pins up through it to be soldered on the front.
     for n, x, y_top in HEADER_PIECES:
         fp.append(['model', Q(HDR_MODEL % n), ['offset', ['xyz', x, y_top, -1.6]], ['scale', ['xyz', 1, 1, 1]],
                    ['rotate', ['xyz', 0, 180, 0]]])

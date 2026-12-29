@@ -84,6 +84,17 @@ def f_model_missing(b):
     b.FindFootprintByReference('D2').Models().clear()
 
 
+def f_ordinary_header(b):
+    # J1 back to KiCad's stock single-insulator header: the shield drops to
+    # layout.STACK_GAP_STD and the joints over the USB-B shell and jack clash.
+    # Index into the footprint's own list: changes made through an iterator are lost.
+    models = b.FindFootprintByReference('J1').Models()
+    for i in range(len(models)):
+        n = int(models[i].m_Filename.split('PinHeader_1x')[1][:2])
+        models[i].m_Filename = ('${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/'
+                                'PinHeader_1x%02d_P2.54mm_Vertical.step' % n)
+
+
 # (name, fault, text that must appear in a FAIL line)
 FAULTS = [
     ('LED moved 0.02 mm', f_led_moved, 'D1..D70 at v3'),
@@ -98,13 +109,15 @@ FAULTS = [
     ('D33 VDD pad grown to 4.6 mm', f_pad_grown, 'pad-pad gap'),
     ('D44 model shifted 0.3 mm', f_model_offset, 'centre of its own pad'),
     ('D2 model removed', f_model_missing, 'centre of its own pad'),
+    ('ordinary headers instead of the tall ones', f_ordinary_header, 'clear it by'),
 ]
 
 os.makedirs(os.path.dirname(FAULT), exist_ok=True)
 if len(sys.argv) > 1:
     FAULTS = [f for f in FAULTS if sys.argv[1] in f[0]]
 missed = []
-for name, fault, want in FAULTS:
+picked = [f for f in FAULTS if not sys.argv[1:] or any(w in f[0] for w in sys.argv[1:])]
+for name, fault, want in picked:
     b = pcbnew.LoadBoard(BOARD)
     fault(b)
     b.Save(FAULT)
@@ -118,5 +131,5 @@ for name, fault, want in FAULTS:
     if not caught:
         missed.append(name)
     os.remove(FAULT)
-print('== %d of %d planted faults caught' % (len(FAULTS) - len(missed), len(FAULTS)))
+print('== %d of %d planted faults caught' % (len(picked) - len(missed), len(picked)))
 sys.exit(1 if missed else 0)

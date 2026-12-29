@@ -15,6 +15,13 @@ OUT = os.path.join(layout.PROJ, 'SparkleShield.kicad_pro')
 d = json.load(open(os.path.join(HERE, 'project_template.json')))
 d['meta']['filename'] = 'SparkleShield.kicad_pro'
 d['sheets'] = [[str(uuid.uuid5(uuid.NAMESPACE_URL, 'sparkleshield-sheet-root')), 'Root']]
+# The template still names the project it came from (esp8266-led); point the
+# top-level sheet at this project's schematic.
+d['schematic']['top_level_sheets'] = [{
+    'filename': 'SparkleShield.kicad_sch',
+    'name': 'SparkleShield',
+    'uuid': '00000000-0000-0000-0000-000000000000',
+}]
 r = d['board']['design_settings']['rules']
 r.update({
     'min_clearance': 0.2,

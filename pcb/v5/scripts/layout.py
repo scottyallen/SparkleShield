@@ -30,18 +30,27 @@ LED_ROT = 90
 # the shield (Arduino Uno R3 3D model, not in this repository; same figures as v4).
 USB_KEEPOUT = (10.36, 60.44, 22.66, 76.19)       # USB-B shell, 11.0 mm tall
 JACK_KEEPOUT = (41.905, 57.763, 51.205, 71.963)  # barrel jack, 10.7 mm tall
-# With ordinary headers (one 2.54 mm insulator) the shield's underside sits
-# this far above the Uno's top face (pcb/v4/README.md).
-STACK_GAP = 11.04
+# Stack height. With ordinary headers (one 2.54 mm insulator) the shield's
+# underside sits 11.04 mm above the Uno PCB's top (8.5 mm socket + 2.54 mm
+# plastic, pcb/v4/README.md). v5 uses v4's tall header (XFCN
+# PZ254V-21-40-A60-1500, 6.0 mm double insulator), which lifts it 3.46 mm more.
+STACK_GAP_STD = 11.04
+TALL_HEADER_LIFT = 6.0 - 2.54
+STACK_GAP = round(STACK_GAP_STD + TALL_HEADER_LIFT, 3)   # 14.5
 USB_H = 11.0
 JACK_H = 10.7
 
-# Arduino header plastic: ordinary male headers go in from the back with the
+# Arduino header plastic: the male headers go in from the back with the
 # insulator flat against the BACK of the shield and the long pins pointing
 # down into the Uno. Each of the four pieces (8, 10, 6 and 8 pins) puts a
 # 2.54 mm wide block of plastic on the back, half a pitch past its end pins.
 HEADER_PITCH = 2.54
 HEADER_PLASTIC_W = 2.54
+
+# Solder side of a through-hole joint: the trimmed lead (led_geometry.LEG_BELOW)
+# plus this much for a solder blob over the cut end, taken as the lowest point
+# under the board.
+JOINT_EXTRA = 0.3
 
 # Supply: 70 LEDs at up to about 36 mA each (full white).
 LED_MAX_MA = 36

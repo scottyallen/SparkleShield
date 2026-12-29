@@ -219,14 +219,13 @@ def _pair(opening):
 
 
 def _led(legs):
-    """The LED body and its legs as one group, so they hide and show together."""
+    """The LED as one group: its body, and its four legs under their own group."""
     body = led_body()
     body.label, body.color = "body", "#e8eef2"
-    parts = [body]
     for index, leg in enumerate(legs):
         leg.label, leg.color = f"leg_{index + 1}", "#b0b4b8"
-        parts.append(leg)
-    return bd.Compound(label="led", children=parts)
+    leg_group = bd.Compound(label="legs", children=list(legs))
+    return bd.Compound(label="led", children=[body, leg_group])
 
 
 @model

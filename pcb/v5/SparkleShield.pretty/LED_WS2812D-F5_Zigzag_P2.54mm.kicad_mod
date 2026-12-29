@@ -1,0 +1,153 @@
+(footprint "LED_WS2812D-F5_Zigzag_P2.54mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "WS2812D-F5 5 mm through-hole addressable LED with its legs bent into a zigzag: pins 1 and 3 one way, pins 2 and 4 the other, 2.54 mm between rows, so every pad is at least 2.54 mm from the next. Pin 1 DOUT, 2 VDD, 3 GND, 4 DIN. The flat on the flange is next to pin 1.")
+	(tags "LED WS2812D-F5 addressable RGB through-hole zigzag")
+	(property "Reference" "REF**"
+		(at 0 -3.9 0)
+		(layer "F.SilkS")
+		(uuid "25871f06-d808-528b-ab96-c43b2957a52d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Value" "LED_WS2812D-F5_Zigzag_P2.54mm"
+		(at 0 3.9 0)
+		(layer "F.Fab")
+		(uuid "235eb041-02bb-5995-8c4f-43923459261c")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.world-semi.com"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fc2abe9e-b7ab-5850-a77d-8e6ac9ec56af")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Description" "WS2812D-F5 with zigzag-bent legs"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "808ce6e5-fe3d-5566-ba04-9086b148f6ca")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_line
+		(start -3.055 -1.6)
+		(end -3.055 1.6)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "619ac7cc-2b4d-5cc0-80b4-2344e7e78bcd")
+	)
+	(fp_arc
+		(start -2.5 1.4697)
+		(mid 2.9 0)
+		(end -2.5 -1.4697)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "fa9c4030-b759-520c-bf0b-92168a3d1634")
+	)
+	(fp_line
+		(start -2.5 -1.4697)
+		(end -2.5 1.4697)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "78e37b6b-ed5a-55cc-9681-4ee8aeb8af68")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 3.15 0)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "35465e9b-d18e-55b1-b003-e3d24fb8cf03")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "371de6e6-b7d7-58df-8f67-aec57e827007")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole roundrect
+		(at -1.905 -1.27)
+		(size 1.8 1.8)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.25)
+		(uuid "6cd0f361-1198-51c6-97c0-76639821a943")
+	)
+	(pad "2" thru_hole circle
+		(at -0.635 1.27)
+		(size 1.8 1.8)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0d533e8c-fcc0-5787-8984-6895c5bdf7e7")
+	)
+	(pad "3" thru_hole circle
+		(at 0.635 -1.27)
+		(size 1.8 1.8)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a626910e-7fde-5bef-841f-c37ed8991e8b")
+	)
+	(pad "4" thru_hole circle
+		(at 1.905 1.27)
+		(size 1.8 1.8)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "5546ead4-aa25-5ca7-a399-53527b568aec")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/SparkleShield.3dshapes/LED_WS2812D-F5_Zigzag.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -219,13 +219,14 @@ def _pair(opening):
 
 
 def _led(legs):
-    led = led_body()
-    led.label, led.color = "led", "#e8eef2"
-    parts = [led]
+    """The LED body and its legs as one group, so they hide and show together."""
+    body = led_body()
+    body.label, body.color = "body", "#e8eef2"
+    parts = [body]
     for index, leg in enumerate(legs):
         leg.label, leg.color = f"leg_{index + 1}", "#b0b4b8"
         parts.append(leg)
-    return parts
+    return bd.Compound(label="led", children=parts)
 
 
 @model
@@ -251,7 +252,7 @@ def jig_closed():
     """Both jaws closed on an LED whose legs follow the tool exactly."""
     a, b = _pair(0.0)
     legs = [formed_leg(i, JOG + OVERBEND) for i in range(4)]
-    return bd.Compound(label="jig_closed", children=[a, b, *_led(legs)])
+    return bd.Compound(label="jig_closed", children=[a, b, _led(legs)])
 
 
 @model
@@ -259,7 +260,7 @@ def jig_open():
     """Jaws apart for loading, with a straight-legged LED dropped in."""
     a, b = _pair(OPEN_GAP)
     legs = [straight_leg(i) for i in range(4)]
-    return bd.Compound(label="jig_open", children=[a, b, *_led(legs)])
+    return bd.Compound(label="jig_open", children=[a, b, _led(legs)])
 
 
 if __name__ == "__main__":

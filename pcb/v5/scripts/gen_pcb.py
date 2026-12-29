@@ -358,4 +358,31 @@ board.Save(OUT)
 board = pcbnew.LoadBoard(OUT)
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 board.Save(OUT)
+
+# Board colours: black solder mask, white silkscreen. KiCad's Python does not
+# expose the stackup, so it is written into the saved file's setup block. The
+# renders and the gerber job file read it from there; the fab house still has
+# to be told the colour when the board is ordered.
+STACKUP = """		(stackup
+			(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
+			(layer "F.Paste" (type "Top Solder Paste"))
+			(layer "F.Mask" (type "Top Solder Mask") (color "Black") (thickness 0.01))
+			(layer "F.Cu" (type "copper") (thickness 0.035))
+			(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "B.Cu" (type "copper") (thickness 0.035))
+			(layer "B.Mask" (type "Bottom Solder Mask") (color "Black") (thickness 0.01))
+			(layer "B.Paste" (type "Bottom Solder Paste"))
+			(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+			(copper_finish "None")
+			(dielectric_constraints no)
+		)
+"""
+with open(OUT) as f:
+    saved = f.read()
+assert saved.count('\n\t(setup\n') == 1 and '(stackup' not in saved
+with open(OUT, 'w') as f:
+    f.write(saved.replace('\n\t(setup\n', '\n\t(setup\n' + STACKUP, 1))
+# Load it back once: a stackup KiCad cannot parse must fail here, not at the fab.
+check = pcbnew.LoadBoard(OUT)
+assert check.GetDesignSettings().m_HasStackup, 'stackup was not read back'
 print('wrote', OUT)

@@ -78,6 +78,7 @@ The BOM (`bom.csv`) lists J1 as the Arduino header footprint, as v4's does; the 
 
 ## Copper
 
+- Black solder mask with white silkscreen. It is recorded in the board file (so the renders show it) but it is an option to pick when ordering; the gerbers do not carry a colour.
 - 2 layers, 1.6 mm, v4's JLCPCB-class rules: 0.2 mm track and space, 0.6/0.3 mm vias (tented), 0.3 mm copper to edge; pours with 0.25 mm clearance and thermal reliefs (0.3 mm gap, 0.5 mm spokes).
 - Front: VCC pour and all the data, 0.25 mm. The in-column hops are 3.59 mm diagonals. Each column return (bottom of one column to the top of the next) runs up the gap between the two columns, hugging the right-hand column's GND/DOUT pads, and drops to the back through a via for the short runs in the top and bottom margins. That leaves, beside every column's VDD pads, a VCC strip about 1 mm wide that joins the top and bottom margins.
 - Back: GND pour, cut only by those short end runs and by the DO trace (D70 pin 1 to the DO pad), which is on the back so the front's bottom margin stays whole.

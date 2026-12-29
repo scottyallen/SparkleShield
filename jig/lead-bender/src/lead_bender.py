@@ -224,7 +224,10 @@ def _led(legs):
     body.label, body.color = "body", "#e8eef2"
     for index, leg in enumerate(legs):
         leg.label, leg.color = f"leg_{index + 1}", "#b0b4b8"
-    leg_group = bd.Compound(label="legs", children=list(legs))
+    # Legs grouped by which way they are bent, then each leg.
+    row_a = bd.Compound(label="legs_1_3", children=[legs[0], legs[2]])
+    row_b = bd.Compound(label="legs_2_4", children=[legs[1], legs[3]])
+    leg_group = bd.Compound(label="legs", children=[row_a, row_b])
     return bd.Compound(label="led", children=[body, leg_group])
 
 

@@ -75,7 +75,12 @@ def led_ws2812d_f5_zigzag():
         low = leg & (bd.Pos(x, -footprint_y, -g.BOARD_T / 2) * bd.Box(2, 2, g.BOARD_T))
         centre = low.center()
         assert abs(centre.Y + footprint_y) < 0.01, (pin, centre.Y)
-    return bd.Compound(label="LED_WS2812D-F5_Zigzag", children=[_body(), *legs])
+    # Grouped the way the part is thought about: the LED, then its body and its
+    # legs, then the legs by which way they are bent, then each leg.
+    row_a = bd.Compound(label="legs_pins_1_3", children=[legs[0], legs[2]])
+    row_b = bd.Compound(label="legs_pins_2_4", children=[legs[1], legs[3]])
+    leg_group = bd.Compound(label="legs", children=[row_a, row_b])
+    return bd.Compound(label="LED_WS2812D-F5_Zigzag", children=[_body(), leg_group])
 
 
 if __name__ == "__main__":

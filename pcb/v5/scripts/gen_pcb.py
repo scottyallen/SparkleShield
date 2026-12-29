@@ -76,6 +76,7 @@ netlist = ET.parse(sys.argv[1]).getroot()
 
 nets = {}
 pad_net = {}
+pad_func = {}
 for n in netlist.iter('net'):
     name = n.get('name')
     if name.startswith('unconnected-('):
@@ -85,6 +86,10 @@ for n in netlist.iter('net'):
     nets[name] = ni
     for node in n.iter('node'):
         pad_net[(node.get('ref'), node.get('pin'))] = name
+        # The netlist gives the pin name as "<name>_<number>"; the pad keeps the name.
+        func = node.get('pinfunction') or ''
+        suffix = '_' + node.get('pin')
+        pad_func[(node.get('ref'), node.get('pin'))] = func[:-len(suffix)] if func.endswith(suffix) else func
 comps = {c.get('ref'): c for c in netlist.iter('comp')}
 VCC, GND = nets['VCC'], nets['GND']
 
@@ -121,6 +126,9 @@ def place(ref, pos, rot=0, back=False):
         net = pad_net.get((ref, pad.GetNumber()))
         if net:
             pad.SetNet(nets[net])
+        func = pad_func.get((ref, pad.GetNumber()))
+        if func:
+            pad.SetPinFunction(func)
     return fp
 
 
@@ -336,10 +344,8 @@ text('Ext 5V', (52.6, 68.3), 0.8, F)
 text('+', (51.3, V3['JP1'][1]), 1.0, B)
 text('-', (51.3, V3['JP1'][1] + 2.54), 1.0, B)
 text('Ext 5V', (50.2, 64.1), 0.8, B, 90)
-text('SJ1', (52.4, 58.3), 0.8, B)
-text('SJ2', (7.6, 1.5), 0.8, B)
 # Back: in the gap between columns 4 and 5, where v3 had one of its six copies.
-text('Solder all the things!', ((COL_X[3] + COL_X[4]) / 2, 35.0), 1.0, B, 90)
+text('Solder all the things!', ((COL_X[3] + COL_X[4]) / 2, 35.0), 0.9, B, 90)
 
 # ---------------------------------------------------------------- settings
 ds = board.GetDesignSettings()

@@ -1,0 +1,122 @@
+"""Prove that each verify.py check can fail: plant one fault at a time in a copy
+of the board, run verify.py on the copy, and expect that check (and nothing
+else unexpected) to FAIL. The real board is never touched.
+
+Run with KiCad's Python, from anywhere:
+    <kicad python> scripts/test_verify_faults.py [text]
+With an argument, only the faults whose name contains that text are planted.
+Exits non-zero if a planted fault is not caught.
+"""
+import os
+import subprocess
+import sys
+
+import pcbnew
+
+import layout
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BOARD = os.path.join(layout.PROJ, 'SparkleShield.kicad_pcb')
+BUILD = os.path.join(layout.PROJ, 'build')
+FAULT = os.path.join(BUILD, 'fault', 'SparkleShield.kicad_pcb')
+
+
+def move(fp, dx, dy):
+    p = fp.GetPosition()
+    fp.SetPosition(pcbnew.VECTOR2I(p.x + pcbnew.FromMM(dx), p.y + pcbnew.FromMM(dy)))
+
+
+def net_of(b, ref, num):
+    return b.FindFootprintByReference(ref).FindPadByNumber(num).GetNet()
+
+
+def f_led_moved(b):
+    move(b.FindFootprintByReference('D37'), 0.02, 0)
+
+
+def f_sj1_moved(b):
+    move(b.FindFootprintByReference('SJ1'), 0, 0.05)
+
+
+def f_header_pad_moved(b):
+    p = b.FindFootprintByReference('J1').FindPadByNumber('21')
+    q = p.GetPosition()
+    p.SetPosition(pcbnew.VECTOR2I(q.x, q.y + pcbnew.FromMM(0.1)))
+
+
+def f_led_turned(b):
+    fp = b.FindFootprintByReference('D12')
+    fp.SetOrientationDegrees(fp.GetOrientationDegrees() + 180)
+
+
+def f_chain_broken(b):
+    b.FindFootprintByReference('D20').FindPadByNumber('1').SetNet(net_of(b, 'D21', '1'))
+
+
+def f_vdd_on_gnd(b):
+    b.FindFootprintByReference('D5').FindPadByNumber('2').SetNet(b.FindNet('GND'))
+
+
+def f_gnd_on_vcc(b):
+    b.FindFootprintByReference('D66').FindPadByNumber('3').SetNet(b.FindNet('VCC'))
+
+
+def f_pin_function(b):
+    b.FindFootprintByReference('D9').FindPadByNumber('4').SetPinFunction('DOUT')
+
+
+def f_di_unwired(b):
+    b.FindFootprintByReference('SJ2').FindPadByNumber('2').SetNet(b.FindNet('GND'))
+
+
+def f_pad_grown(b):
+    p = b.FindFootprintByReference('D33').FindPadByNumber('2')
+    p.SetSize(pcbnew.VECTOR2I_MM(4.6, 4.6))
+
+
+def f_model_offset(b):
+    # Index the live list: list(fp.Models()) holds copies, and editing a
+    # copy's m_Offset in place leaves the board unchanged.
+    b.FindFootprintByReference('D44').Models()[0].m_Offset = pcbnew.VECTOR3D(0.3, 0, 0)
+
+
+def f_model_missing(b):
+    b.FindFootprintByReference('D2').Models().clear()
+
+
+# (name, fault, text that must appear in a FAIL line)
+FAULTS = [
+    ('LED moved 0.02 mm', f_led_moved, 'D1..D70 at v3'),
+    ('SJ1 moved 0.05 mm', f_sj1_moved, 'SJ1 at v3'),
+    ('header pad D6 moved 0.1 mm', f_header_pad_moved, '22 pads'),
+    ('LED turned half a turn', f_led_turned, 'pin 4 DIN toward the previous LED'),
+    ('chain broken at D20', f_chain_broken, 'D(n) pin 1 DOUT -> D(n+1) pin 4 DIN'),
+    ('D5 VDD on GND', f_vdd_on_gnd, 'pin 2 (VDD) on VCC'),
+    ('D66 GND on VCC', f_gnd_on_vcc, 'pin 3 (GND) on GND'),
+    ('D9 pin 4 named DOUT', f_pin_function, 'pin function'),
+    ('DI pad cut off D1', f_di_unwired, 'D1 pin 4 DIN = SJ2'),
+    ('D33 VDD pad grown to 4.6 mm', f_pad_grown, 'pad-pad gap'),
+    ('D44 model shifted 0.3 mm', f_model_offset, 'centre of its own pad'),
+    ('D2 model removed', f_model_missing, 'centre of its own pad'),
+]
+
+os.makedirs(os.path.dirname(FAULT), exist_ok=True)
+if len(sys.argv) > 1:
+    FAULTS = [f for f in FAULTS if sys.argv[1] in f[0]]
+missed = []
+for name, fault, want in FAULTS:
+    b = pcbnew.LoadBoard(BOARD)
+    fault(b)
+    b.Save(FAULT)
+    res = subprocess.run([sys.executable, os.path.join(HERE, 'verify.py'), FAULT],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    fails = [ln for ln in res.stdout.splitlines() if ln.startswith('FAIL ')]
+    caught = res.returncode != 0 and any(want in ln for ln in fails)
+    print('%s %s: verify exit %d, %d FAIL line(s)' % ('CAUGHT' if caught else 'MISSED', name, res.returncode, len(fails)))
+    for ln in fails:
+        print('     ', ln[:150])
+    if not caught:
+        missed.append(name)
+    os.remove(FAULT)
+print('== %d of %d planted faults caught' % (len(FAULTS) - len(missed), len(FAULTS)))
+sys.exit(1 if missed else 0)

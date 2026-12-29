@@ -1,0 +1,29 @@
+# v5 generators
+
+Run these from anywhere. They are headless (kicad-cli plus KiCad's Python), so no GUI opens. Nothing here imports from `pcb/v4`; the v4 scripts were copied and adapted.
+
+    scripts/build.sh        # footprints, symbol, schematic, project, board, then ERC, DRC and verify.py
+    scripts/build.sh fab    # ... plus gerbers/drill/zip, BOM, renders, plots, fit-test.pdf
+
+    $KPY scripts/test_verify_faults.py   # plants 12 faults one at a time and checks verify.py catches each
+
+`KPY` is the Python that can `import pcbnew`. It defaults to `~/code/KiCAD-MCP-Server/venv/bin/python`. Everything `build.sh` writes that is not a project file goes to `build/` (git-ignored).
+
+| Script | Writes |
+|---|---|
+| `led_geometry.py` | nothing: the one source of numbers for the bent WS2812D-F5 (datasheet dimensions, jig bend, pad positions, pin names) |
+| `gen_led_footprint.py` | `SparkleShield.pretty/LED_WS2812D-F5_Zigzag_P2.54mm.kicad_mod` |
+| `make_bent_led.py` | `SparkleShield.3dshapes/LED_WS2812D-F5_Zigzag.step`. Needs build123d: run `cad run scripts/make_bent_led.py` from `pcb/v5`. Not run by `build.sh`. |
+| `gen_footprints.py` | the other footprints in `SparkleShield.pretty/`: Arduino header set at the v3 positions (stock single-insulator header models, plastic on the back), v3-size solder jumper, peg-less screw terminal, wire pad |
+| `gen_schematic.py` | `SparkleShield.kicad_sym` (the WS2812D-F5 symbol: stock `LED:WS2812B` drawing, pins renumbered 1 DOUT, 2 VDD, 3 GND, 4 DIN), `sym-lib-table`, `SparkleShield.kicad_sch` |
+| `gen_project.py` | `SparkleShield.kicad_pro` from `project_template.json`, with v4's JLCPCB-class rules |
+| `gen_pcb.py build/netlist.xml` | `SparkleShield.kicad_pcb`: placement read from the v3 `.brd`, routing, pours, silk, zone fill |
+| `verify.py [board]` | chain and pin-mapping, v3 positions, orientation, pad gaps, 3D-model legs; reports the Uno clearance and the VCC pour widths (about 25 s) |
+| `test_verify_faults.py` | nothing kept: writes each faulty copy to `build/fault/`, runs `verify.py` on it, deletes it (about 5 min) |
+| `drc_summary.py build/drc.json` | DRC report grouped by type |
+| `fab.sh` | `fab/`, `bom.csv`, `renders/`, `fit-test.pdf` |
+| `layout.py` | nothing: board-level constants (outline, LED turn, Uno keep-outs, stack height) |
+
+`sexpr.py` is the small s-expression reader/writer used by the footprint and schematic generators.
+
+kicad-cli 10.0.5 on macOS has sometimes aborted inside `--refill-zones`; `build.sh` then reruns DRC on the zone fill that `gen_pcb.py` saved with the project rules (as v4's does).

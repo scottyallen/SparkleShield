@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -1.5 0)
 		(layer "F.Fab")
-		(uuid "1f5141ee-1432-58fd-a70d-2bf0e90988a6")
+		(uuid "bd428fe2-3a2f-559f-bc0b-4076b8ef4451")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -19,7 +19,7 @@
 	(property "Value" "SolderJumper-2_P1.016mm_Bridged_v3"
 		(at 0 1.5 0)
 		(layer "F.Fab")
-		(uuid "7e2e9231-a0b9-5bb3-abd4-c46d26154159")
+		(uuid "7d3e6b1d-521a-53bf-8073-dc06c68c907b")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -43,7 +43,7 @@
 		)
 		(fill yes)
 		(layer "F.Cu")
-		(uuid "bd428fe2-3a2f-559f-bc0b-4076b8ef4451")
+		(uuid "84619a9d-5e31-5ea0-a7f7-a32a7982f90b")
 	)
 	(fp_rect
 		(start -0.15 -0.635)
@@ -54,7 +54,7 @@
 		)
 		(fill yes)
 		(layer "F.Mask")
-		(uuid "7d3e6b1d-521a-53bf-8073-dc06c68c907b")
+		(uuid "eb587175-c58a-5176-b930-7dece290df74")
 	)
 	(fp_rect
 		(start -0.8255 -0.635)
@@ -65,7 +65,7 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "84619a9d-5e31-5ea0-a7f7-a32a7982f90b")
+		(uuid "05e0fd04-e0d9-501e-b4ae-4eabb3ded431")
 	)
 	(fp_rect
 		(start -1.0255 -0.835)
@@ -76,7 +76,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "eb587175-c58a-5176-b930-7dece290df74")
+		(uuid "6370dc53-7012-53d7-b625-b48bb4ae81f6")
 	)
 	(pad "1" smd roundrect
 		(at -0.508 0)
@@ -84,7 +84,7 @@
 		(layers "F.Cu" "F.Mask")
 		(roundrect_rratio 0.25)
 		(zone_connect 2)
-		(uuid "05e0fd04-e0d9-501e-b4ae-4eabb3ded431")
+		(uuid "4e2d0141-32ec-5907-bbdd-25a554025000")
 	)
 	(pad "2" smd roundrect
 		(at 0.508 0)
@@ -92,7 +92,7 @@
 		(layers "F.Cu" "F.Mask")
 		(roundrect_rratio 0.25)
 		(zone_connect 2)
-		(uuid "6370dc53-7012-53d7-b625-b48bb4ae81f6")
+		(uuid "995dcc61-06ad-5307-9ee7-c14e57d89ba1")
 	)
 	(embedded_fonts no)
 )

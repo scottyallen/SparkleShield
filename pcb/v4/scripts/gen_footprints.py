@@ -30,13 +30,18 @@ STOCK = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints'
 V3_BRD = os.path.join(V4, '..', 'v3', 'APA106_uno_shield.brd')
 
 # Hand-solder pad geometry: outer edge pushed out to 4.0 mm from the centre.
-# The stock inner edge (2.725 - 1.35/2 = 2.05) sits only 0.306 mm from the
+# The stock inner edge (2.725 - 1.35/2 = 2.05) sat only 0.306 mm from the stock
 # cutout's corner-relief arcs (0.256 mm once KiCad counts the 0.1 mm edge
-# line), under the 0.3 mm copper-to-cutout rule, so it moves out 0.07 mm.
-PAD_INNER = 2.12
+# line), under the 0.3 mm copper-to-cutout rule, so it first moved out to
+# 2.12. The larger toleranced cutout (layout.LED_CUT_*) needs it at 2.17:
+# 0.3 mm from the straight cutout edge as KiCad measures it (1.82 + 0.05 line
+# + 0.3), and 0.306 mm from the tilted reliefs. The legs end 2.94 mm from the
+# centre, so a centred LED has 0.77 mm of leg on each pad.
+PAD_INNER = 2.17
 PAD_OUTER = 4.0
-PAD_LEN = PAD_OUTER - PAD_INNER   # 1.88
-PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.06
+PAD_LEN = PAD_OUTER - PAD_INNER   # 1.83
+PAD_CX = (PAD_OUTER + PAD_INNER) / 2  # 3.085
+CUT_W = 0.1         # cutout Edge.Cuts line width
 PAD_W = 0.82
 LED_CY_PAD = 0.1    # LED courtyard margin round the pads (see led_courtyard)
 
@@ -107,6 +112,51 @@ def led_courtyard():
     return [(round(x, 4), round(y, 4)) for x, y in right + left]
 
 
+def relief_centre():
+    """Centre of the (+x, +y) corner relief.
+
+    The worst body corner (largest body, pushed as far as the cutout allows)
+    sits SLOT_TOL inside each straight edge of a slot made at the largest
+    under-size, i.e. at (hx - SLOT_TOL, hy - SLOT_TOL) from the nominal edges.
+    The relief circle is placed so that corner is SLOT_TOL (plus 5 um) inside
+    it too, so a sharp-cornered body clears the corner exactly as far as it
+    clears the straight edges. Tilting the centre from +-x toward the diagonal
+    pulls the relief in along the board axes (the LEDs sit at 45 deg, so the
+    cutouts meet corner to corner) and keeps more board between neighbours;
+    the tilt stops where the relief would come within 0.3 mm of the pads.
+    """
+    t = math.radians(layout.LED_RELIEF_TILT)
+    d = layout.LED_RELIEF_R - layout.SLOT_TOL - 0.005
+    px, py = layout.LED_CUT_HX - layout.SLOT_TOL, layout.LED_CUT_HY - layout.SLOT_TOL
+    return px - d * math.cos(t), py - d * math.sin(t)
+
+
+def cutout():
+    """LED cutout on Edge.Cuts: straight edges at +-LED_CUT_HX / +-LED_CUT_HY and
+    four r 0.55 corner reliefs, each an arc from the x edge round the outside of
+    the corner to the y edge."""
+    hx, hy, r = layout.LED_CUT_HX, layout.LED_CUT_HY, layout.LED_RELIEF_R
+    cx, cy = relief_centre()
+    y1 = cy - math.sqrt(r * r - (hx - cx) ** 2)     # relief meets the x edge
+    x2 = cx - math.sqrt(r * r - (hy - cy) ** 2)     # relief meets the y edge
+    a0 = math.atan2(y1 - cy, hx - cx)
+    a1 = math.atan2(hy - cy, x2 - cx)
+    am = (a0 + a1) / 2
+    mid = (cx + r * math.cos(am), cy + r * math.sin(am))
+    items = []
+    for sx in (1, -1):
+        for sy in (1, -1):
+            def m(pt):
+                return round(sx * pt[0], 6), round(sy * pt[1], 6)
+            items.append(['fp_arc', ['start', *m((hx, y1))], ['mid', *m(mid)], ['end', *m((x2, hy))],
+                          stroke(CUT_W), ['layer', Q('Edge.Cuts')], ['uuid', uid()]])
+    for sx in (1, -1):
+        items.append(line(sx * hx, -round(y1, 6), sx * hx, round(y1, 6), 'Edge.Cuts', CUT_W))
+    for sy in (1, -1):
+        items.append(line(-round(x2, 6), sy * hy, round(x2, 6), sy * hy, 'Edge.Cuts', CUT_W))
+    return items
+
+
 def led_footprint():
     src = os.path.join(STOCK, 'LED_SMD.pretty', 'LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount.kicad_mod')
     with open(src) as f:
@@ -125,7 +175,7 @@ def led_footprint():
             out.append(['descr', Q(
                 'SK6812MINI-E reverse-mount RGB LED, hand-solder variant of '
                 'LED_SMD:LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount: pads lengthened '
-                'outward to 4.0 mm from centre (inner edge and cutout unchanged). '
+                'outward to 4.0 mm from centre and a 3.64 x 3.40 mm cutout sized for JLCPCB slot tolerance. '
                 'Pad numbers follow the stock KiCad symbol LED:SK6812MINI-E '
                 '(1 VSS/GND, 2 DIN, 3 VDD, 4 DOUT). Silkscreen dot + chamfer mark the GND '
                 'lead, which is the lead with the cut corner on the real part.')])
@@ -162,17 +212,17 @@ def led_footprint():
         if head == 'fp_text' and layer == 'F.Fab':
             out.append(x)
             continue
+        if head in ('fp_line', 'fp_arc') and layer == 'Edge.Cuts':
+            continue  # the stock 3.4 x 3.0 mm cutout, replaced by cutout() below
         out.append(x)
 
-    # Silkscreen: two long lines outside the pad rows plus a GND-corner mark.
-    # Pad 1 (VSS/GND) is at (-3.05, +0.75). The lines run along the long sides
-    # of the cutout only, so they stay off the pads and the neighbouring LEDs.
+    # Silkscreen: a GND-corner mark only. Pad 1 (VSS/GND) is at (-3.085, +0.75).
     # A filled dot outside the pad-1 side, at its GND end, marks the corner where
     # the part has its chamfered body corner and cut GND lead (a chamfer drawn
-    # on the outline itself would sit too close to the cutout to print).
+    # on the outline itself would sit too close to the cutout to print). The
+    # stock footprint's two lines along the long sides of the cutout (y = +-1.875)
+    # are gone: the toleranced cutout's reliefs reach past them.
     silk = [
-        line(-1.9, -1.875, 1.9, -1.875, 'F.SilkS'),
-        line(-1.9, 1.875, 1.9, 1.875, 'F.SilkS'),
         circle(-1.0, 2.4, 0.25, 'F.SilkS', w=0.1, fill='yes'),    # dot on the GND side
     ]
     # Pin-function labels on the fab layer (not fabricated).
@@ -183,7 +233,7 @@ def led_footprint():
         text('fp_text', 'O', PAD_CX, 0.75, 'F.Fab', size=0.5, thick=0.08),
     ]
     idx = next(i for i, x in enumerate(out) if isinstance(x, list) and x[0] == 'pad')
-    out[idx:idx] = silk + fab
+    out[idx:idx] = silk + fab + cutout()
     # Keep the stock 3D model (same body).
     return name, out
 
@@ -247,7 +297,7 @@ def arduino_footprint():
         if x < 10 and y > -43:      # labels of the D8..SCL header
             y += IOH_FIX
         fp.append(['fp_text', 'user', Q(t.text.strip()), ['at', x, y, 90], ['layer', Q('F.SilkS')],
-                   ['uuid', uid()], ['effects', ['font', ['size', layout.SILK_H, layout.SILK_H], ['thickness', layout.SILK_W]]]])
+                   ['uuid', uid()], ['effects', ['font', ['size', layout.SILK_H, layout.PIN_LABEL_CHAR_W], ['thickness', layout.SILK_W]]]])
     fp.append(['embedded_fonts', 'no'])
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run

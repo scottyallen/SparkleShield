@@ -49,13 +49,25 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 CHANNEL_DX = None
 TOP_RUN_Y = 3.4 - S          # front horizontal from channel to the next column's top via
 BOT_RUN_Y = 66.55 - S         # front horizontal from a column's bottom via to the channel
-# LED GND via, relative to the LED centre: just outside the GND pad's long side
-# (0.27 mm gap), as far from the next column's cutout as the front channel
-# allows, so the back VCC pour keeps a ~0.4 mm neck between via and cutout.
+# LED GND via, relative to the LED centre: beside the GND pad, as far from the
+# next column's cutout as the front channel allows, so the back VCC pour keeps
+# a neck between via and cutout. (With the stock cutout it sat just outside the
+# pad's long side, 0.27 mm from it, at (3.55, -1.10), leaving a ~0.4 mm neck.)
 # Without that neck each GND stub cuts the VCC strip between two columns and
 # every LED's VDD pad ends up on its own island.
-GND_VIA_DX, GND_VIA_DY = 3.55, -1.10
-GND_VIA7_DX, GND_VIA7_DY = GND_VIA_DX, GND_VIA_DY
+# With the toleranced cutout (layout.LED_CUT_*) the next column's cutout is
+# 0.25 mm nearer, so the via sits higher up beside the GND pad, where that
+# cutout falls away: (3.65, -1.55) keeps a VCC neck of about 0.26 mm and
+# 0.27 mm to the front return trace, but is only about 0.03 mm from the GND pad
+# (same net; the via is tented). Column 7 has no next column, and the higher
+# spot would come within 0.18 mm of the right header pads, so it keeps the old one.
+GND_VIA_DX, GND_VIA_DY = 3.65, -1.55
+GND_VIA7_DX, GND_VIA7_DY = 3.55, -1.10
+# Front return trace: this far past the copper-to-cutout clearance, so the GND
+# corridor to the next column's cutouts (about 0.25 mm at the narrowest) stays open.
+CHANNEL_MARGIN = 0.02
+# Top return via: this far right of the next column's centre, clear of its top cutout.
+TOP_VIA_DX = 0.55
 
 
 def mm(x, y):
@@ -218,7 +230,7 @@ for c in range(7):
 d1 = leds[1]
 hole_right = max(rel(g.GetBoundingBox().GetEnd())[0] for g in d1.GraphicalItems()
                  if g.GetLayer() == pcbnew.Edge_Cuts) - COL_X[0]
-CHANNEL_DX = round(hole_right + 0.3 + W_DATA / 2 + 0.12, 3)
+CHANNEL_DX = round(hole_right + layout.COPPER_EDGE + W_DATA / 2 + CHANNEL_MARGIN, 3)
 
 # ---------------------------------------------------------------- other parts
 j1 = place('J1', (0, H))
@@ -322,7 +334,7 @@ for c in range(6):
     n, m = c * 10 + 10, c * 10 + 11
     net = leds[n].FindPadByNumber('4').GetNet()
     cx, nx = COL_X[c], COL_X[c + 1]
-    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + 0.45, TOP_RUN_Y)
+    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + TOP_VIA_DX, TOP_RUN_Y)
     via(vb, net)
     via(vt, net)
     track([pad_pos(leds[n], '4'), vb], W_DATA, pcbnew.B_Cu, net)
@@ -419,7 +431,7 @@ F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
 SH = layout.SILK_H
 text('DI', (3.4, 1.1 - S), SH, F)
 text('DI', (3.4, 1.1 - S), SH, B)
-text('SJ2', (5.6, 0.95 - S), SH, B)
+text('SJ2', (5.9, 0.95 - S), SH, B)
 text('Ext 5V', (51.2, 64.1), SH, B, 90)
 text('+', (52.3, 62.865), SH, B)
 text('-', (52.3, 65.405), SH, B)
@@ -446,7 +458,7 @@ else:
     # At 1.0 mm high the two only just fit side by side between the board
     # corner and the DO pad, so the value legend has two spaces, not three.
     text('C1-14 100nF  C15 10uF', (12.1, 68.75), SH, B)
-    text('Solder all the things!', (30.4, 68.7), SH, B)
+    text('Solder all the things!', (31.0, 68.7), SH, B)
 
 # ---------------------------------------------------------------- settings
 ds = board.GetDesignSettings()

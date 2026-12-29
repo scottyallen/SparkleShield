@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "SparkleShield") (type "KiCad") (uri "${KIPRJMOD}/SparkleShield.kicad_sym") (options "") (descr "Sparkle Shield v5 local symbols"))
+)

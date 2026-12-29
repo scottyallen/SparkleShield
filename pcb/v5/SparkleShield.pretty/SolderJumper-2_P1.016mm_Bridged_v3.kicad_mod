@@ -1,0 +1,98 @@
+(footprint "SolderJumper-2_P1.016mm_Bridged_v3"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Normally-closed SMD solder jumper, the Sparkle Shield v3 PAD-JUMPER-2-NC_BY_TRACE: 0.635 x 1.27 mm pads at 1.016 mm pitch bridged by a cuttable copper strip")
+	(tags "net tie solder jumper bridged")
+	(property "Reference" "REF**"
+		(at 0 -1.5 0)
+		(layer "F.Fab")
+		(uuid "1f5141ee-1432-58fd-a70d-2bf0e90988a6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Value" "SolderJumper-2_P1.016mm_Bridged_v3"
+		(at 0 1.5 0)
+		(layer "F.Fab")
+		(uuid "7e2e9231-a0b9-5bb3-abd4-c46d26154159")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(zone_connect 1)
+	(attr smd exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
+	(net_tie_pad_groups "1, 2")
+	(fp_poly
+		(pts
+			(xy -0.25 -0.2)
+			(xy 0.25 -0.2)
+			(xy 0.25 0.2)
+			(xy -0.25 0.2)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Cu")
+		(uuid "bd428fe2-3a2f-559f-bc0b-4076b8ef4451")
+	)
+	(fp_rect
+		(start -0.15 -0.635)
+		(end 0.15 0.635)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "7d3e6b1d-521a-53bf-8073-dc06c68c907b")
+	)
+	(fp_rect
+		(start -0.8255 -0.635)
+		(end 0.8255 0.635)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "84619a9d-5e31-5ea0-a7f7-a32a7982f90b")
+	)
+	(fp_rect
+		(start -1.0255 -0.835)
+		(end 1.0255 0.835)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "eb587175-c58a-5176-b930-7dece290df74")
+	)
+	(pad "1" smd roundrect
+		(at -0.508 0)
+		(size 0.635 1.27)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(zone_connect 2)
+		(uuid "05e0fd04-e0d9-501e-b4ae-4eabb3ded431")
+	)
+	(pad "2" smd roundrect
+		(at 0.508 0)
+		(size 0.635 1.27)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.25)
+		(zone_connect 2)
+		(uuid "6370dc53-7012-53d7-b625-b48bb4ae81f6")
+	)
+	(embedded_fonts no)
+)

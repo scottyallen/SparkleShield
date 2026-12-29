@@ -90,6 +90,7 @@ All scripted; `scripts/build.sh` runs it, `scripts/test_verify_faults.py` proves
 
 - **ERC:** 0 violations (`--severity-all`).
 - **DRC:** `kicad-cli pcb drc --schematic-parity --refill-zones --severity-all`: 0 violations, 0 unconnected items, 0 schematic parity issues, no exclusions.
+- **JLCPCB limits:** the same DRC run also checks `scripts/jlcpcb.kicad_dru`, 14 custom rules holding JLCPCB's published limits for a 2-layer, 1 oz board (track width and spacing, pad and via annular rings, hole sizes and spacing, hole to copper, copper to edge, silkscreen text size, pad to silkscreen). `build.sh` copies it to `SparkleShield.kicad_dru`, which KiCad loads by itself. The first run found 54 warnings, all silkscreen text under JLCPCB's 1.0 mm height or 0.15 mm stroke; the text was enlarged and the count is now 0. The numbers in that file were read from jlcpcb.com/capabilities/pcb-capabilities on 2026-12-28 by another session and have not been re-checked here.
 - **verify.py:** all checks pass:
   - The v3 chain read from the v3 `.brd` is LED1 -> ... -> LED70, with DI + SJ2 into LED1 DIN and LED70 DOUT to DO.
   - D(n) pin 1 and D(n+1) pin 4 share a two-pad net for n = 1..69; D1 pin 4 = SJ2 pad 2 + DI pad; D70 pin 1 = DO pad; every LED pad's pin function is 1 DOUT, 2 VDD, 3 GND, 4 DIN; every pin 2 on VCC and pin 3 on GND; D6 -> SJ2, 5V -> SJ1 -> VCC, JP1 1 VCC / 2 GND, three Arduino GNDs, all other Arduino pins unconnected; no capacitors.
@@ -133,4 +134,4 @@ With a standard header (11.04 mm, as v3) the same leads and joints would press i
 - The Uno clearance figures come from 3D models (v4's Uno R3 model and keep-outs), not a real Uno; clones vary, and a clone with a taller USB socket or jack eats into the 1.70 and 2.00 mm margins.
 - The tall header strip has not been tried, and the stack height assumes 8.5 mm Uno sockets, as v4 does.
 - The VCC pour's current capacity has not been simulated or measured.
-- The fab output has not been through JLCPCB's online DFM.
+- The board passes KiCad's DRC with JLCPCB's published limits as rules, but the fab output has not been through JLCPCB's own online check, which runs when the gerbers are uploaded to their site.

@@ -13,6 +13,9 @@ python3 "$SCRIPTS/gen_led_footprint.py"
 python3 "$SCRIPTS/gen_footprints.py"
 python3 "$SCRIPTS/gen_schematic.py"
 python3 "$SCRIPTS/gen_project.py"
+# JLCPCB's published limits as custom rules: KiCad loads <project>.kicad_dru by
+# itself, so every DRC below checks them as well as the project's own rules.
+cp "$SCRIPTS/jlcpcb.kicad_dru" SparkleShield.kicad_dru
 kicad-cli sch export netlist --format kicadxml -o build/netlist.xml SparkleShield.kicad_sch 2>&1 | quiet
 nice "$KPY" "$SCRIPTS/gen_pcb.py" build/netlist.xml 2>&1 | quiet
 kicad-cli sch erc --format json --severity-all -o build/erc.json SparkleShield.kicad_sch 2>&1 | quiet

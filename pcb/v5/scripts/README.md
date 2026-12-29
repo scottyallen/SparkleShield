@@ -17,6 +17,7 @@ Run these from anywhere. They are headless (kicad-cli plus KiCad's Python), so n
 | `gen_footprints.py` | the other footprints in `SparkleShield.pretty/`: Arduino header set at the v3 positions (v4's tall XFCN header models from `SparkleShield.3dshapes/*.stpZ`, plastic on the back), v3-size solder jumper, peg-less screw terminal, wire pad |
 | `gen_schematic.py` | `SparkleShield.kicad_sym` (the WS2812D-F5 symbol: stock `LED:WS2812B` drawing, pins renumbered 1 DOUT, 2 VDD, 3 GND, 4 DIN), `sym-lib-table`, `SparkleShield.kicad_sch` |
 | `gen_project.py` | `SparkleShield.kicad_pro` from `project_template.json`, with v4's JLCPCB-class rules |
+| `jlcpcb.kicad_dru` | JLCPCB's published limits as KiCad custom rules; `build.sh` copies it to `SparkleShield.kicad_dru` so every DRC checks them |
 | `gen_pcb.py build/netlist.xml` | `SparkleShield.kicad_pcb`: placement read from the v3 `.brd`, routing, pours, silk, zone fill |
 | `verify.py [board]` | chain and pin-mapping, v3 positions, orientation, pad gaps, 3D-model legs; the vertical clearance of the joints over the Uno's USB-B shell and barrel jack; reports the VCC pour widths (about 25 s on an idle machine) |
 | `test_verify_faults.py` | nothing kept: writes each faulty copy to `build/fault/`, runs `verify.py` on it, deletes it (about 1 minute per fault on an idle machine) |

@@ -135,7 +135,7 @@ def arduino_footprint():
         if x < 10 and y > -43:      # labels of the D8..SCL header
             y += IOH_FIX
         fp.append(['fp_text', 'user', Q(t.text.strip()), ['at', x, y, 90], ['layer', Q('F.SilkS')],
-                   ['uuid', uid()], ['effects', ['font', ['size', 0.9, 0.9], ['thickness', 0.15]]]])
+                   ['uuid', uid()], ['effects', ['font', ['size', 1.0, 1.0], ['thickness', 0.15]]]])
     fp.append(['embedded_fonts', 'no'])
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run

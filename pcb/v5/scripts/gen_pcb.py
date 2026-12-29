@@ -179,7 +179,8 @@ def text(s_, pos, size, layer, rot=0, thick=None, justify=None):
     t.SetPosition(mm(*pos))
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I_MM(size, size))
-    t.SetTextThickness(pcbnew.FromMM(thick or max(0.12, size * 0.15)))
+    # JLCPCB: silkscreen characters under 1.0 mm high or 0.15 mm thick may not print legibly.
+    t.SetTextThickness(pcbnew.FromMM(thick or max(0.15, size * 0.15)))
     t.SetTextAngleDegrees(rot)
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)
@@ -327,25 +328,25 @@ F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
 L, R_ = pcbnew.GR_TEXT_H_ALIGN_LEFT, pcbnew.GR_TEXT_H_ALIGN_RIGHT
 # Title in the right margin below the power header, reading upward, where v3
 # had "BlinkyShield".
-text('Sparkle Shield', (51.15, 58.4), 1.1, F, 90, 0.18, L)
-text('by Scotty Allen', (52.65, 58.4), 0.9, F, 90, None, L)
-text('CC-BY-SA   v5', (53.9, 58.4), 0.9, F, 90, None, L)
-text('SJ1', (50.55, 60.0), 0.8, F, 90)
-text('SJ2', (7.6, 1.5), 0.8, F)
-text('DI', (3.175, 1.35), 0.8, F)
-text('DI', (3.175, 1.35), 0.8, B)
-text('DO', (40.9, 68.6), 0.8, F)
-text('DO', (40.9, 68.6), 0.8, B)
+text('Sparkle Shield', (51.0, 58.0), 1.1, F, 90, 0.18, L)
+text('by Scotty Allen', (52.6, 58.0), 1.0, F, 90, None, L)
+text('CC-BY-SA   v5', (54.15, 58.0), 1.0, F, 90, None, L)
+text('SJ1', (50.55, 59.7), 1.0, F, 90)
+text('SJ2', (7.6, 1.5), 1.0, F)
+text('DI', (3.175, 1.35), 1.0, F)
+text('DI', (3.175, 1.35), 1.0, B)
+text('DO', (40.9, 68.6), 1.0, F)
+text('DO', (40.9, 68.6), 1.0, B)
 # Ext 5V: + at pin 1, - at pin 2, in the 1.3 mm strip between D70's flange
 # and the terminal body's outline, with the name below the body.
-text('+', (50.55, V3['JP1'][1]), 0.8, F)
-text('-', (50.55, V3['JP1'][1] + 2.54), 0.8, F)
-text('Ext 5V', (52.6, 68.3), 0.8, F)
+text('+', (50.55, V3['JP1'][1]), 1.0, F)
+text('-', (50.55, V3['JP1'][1] + 2.54), 1.0, F)
+text('Ext 5V', (52.6, 68.3), 1.0, F)
 text('+', (51.3, V3['JP1'][1]), 1.0, B)
 text('-', (51.3, V3['JP1'][1] + 2.54), 1.0, B)
-text('Ext 5V', (50.2, 64.1), 0.8, B, 90)
+text('Ext 5V', (50.2, 64.1), 1.0, B, 90)
 # Back: in the gap between columns 4 and 5, where v3 had one of its six copies.
-text('Solder all the things!', ((COL_X[3] + COL_X[4]) / 2, 35.0), 0.9, B, 90)
+text('Solder all the things!', ((COL_X[3] + COL_X[4]) / 2, 35.0), 1.0, B, 90)
 
 # ---------------------------------------------------------------- settings
 ds = board.GetDesignSettings()

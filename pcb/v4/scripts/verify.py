@@ -11,6 +11,8 @@
    - minimum LED-pad-to-via gap (different net, and same net)
    - minimum web between adjacent LED cutouts
    - minimum cutout-to-board-edge distance
+   - the LED cutout size and its clearance to the LED body, nominal and at
+     JLCPCB's slot tolerance (reported, not checked)
 4. Uno keep-outs: plan-view distance from the Uno's USB-B shell and barrel
    jack to every capacitor (pads and body) must be >= 1.0 mm in every variant;
    in v4-long the same holds for every back-side pad and part body.
@@ -249,6 +251,23 @@ def edge_dist(x, y):
 ed = min((edge_dist(*p), n) for n in cut for p in cut[n][1])
 print('min cutout-to-board-edge distance: %.3f mm (D%d)' % ed)
 check(web[0] > 0.5 and ed[0] > 0.5, 'cutout web and edge distance sane')
+
+# Cutout size against the LED body, in the footprint's own frame (x along the
+# legs). Datasheet body 3.2 x 2.8 mm +-0.1 mm; JLCPCB routes non-plated slots to
+# +-0.2 mm on size (capabilities page, read 2026-12-28). Reported, not checked:
+# the cutout is still the stock 3.4 x 3.0 mm one, which does not fit a
+# maximum-size body in a minimum-size slot.
+BODY_NOM, BODY_TOL, SLOT_TOL = (1.6, 1.4), 0.05, 0.1    # half sizes; tolerances per side
+lib = pcbnew.FootprintLoad(os.path.join(PROJ, 'SparkleShield.pretty'), 'LED_SK6812MINI-E_ReverseMount_HandSolder')
+lp = cutout(lib)[1]
+hx = min(abs(x) for x, y in lp if abs(y) <= BODY_NOM[1])
+hy = min(abs(y) for x, y in lp if abs(x) <= BODY_NOM[0])
+print('LED cutout: %.3f x %.3f mm between its straight edges (footprint frame, x along the legs)' % (2 * hx, 2 * hy))
+print('   nominal clearance to a 3.2 x 2.8 mm body: x %.3f, y %.3f mm per side' % (hx - BODY_NOM[0], hy - BODY_NOM[1]))
+wx = hx - SLOT_TOL - BODY_NOM[0] - BODY_TOL
+wy = hy - SLOT_TOL - BODY_NOM[1] - BODY_TOL
+print('%s worst case (3.3 x 2.9 mm body, slot 0.2 mm under size): x %.3f, y %.3f mm per side%s' % (
+    'WARN' if min(wx, wy) < 0 else '   ', wx, wy, ' (does not fit)' if min(wx, wy) < 0 else ''))
 
 
 # ---------------------------------------------------------------- 4. Uno keep-outs

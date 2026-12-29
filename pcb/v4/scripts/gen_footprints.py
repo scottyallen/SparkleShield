@@ -238,7 +238,7 @@ def arduino_footprint():
         fp.append(['pad', Q(str(n)), 'thru_hole', shape, ['at', x, y], ['size', 1.88, 1.88],
                    ['drill', 1.016], ['layers', Q('*.Cu'), Q('*.Mask')], ['remove_unused_layers', 'no'],
                    ['uuid', uid()]])
-    # v3 pin labels on the front silkscreen
+    # v3 pin labels on the front silkscreen, at JLCPCB's 1.0 mm minimum height
     for t in pkg.findall('text'):
         if t.get('layer') != '21' or not (t.text or '').strip():
             continue
@@ -247,7 +247,7 @@ def arduino_footprint():
         if x < 10 and y > -43:      # labels of the D8..SCL header
             y += IOH_FIX
         fp.append(['fp_text', 'user', Q(t.text.strip()), ['at', x, y, 90], ['layer', Q('F.SilkS')],
-                   ['uuid', uid()], ['effects', ['font', ['size', 0.9, 0.9], ['thickness', 0.15]]]])
+                   ['uuid', uid()], ['effects', ['font', ['size', layout.SILK_H, layout.SILK_H], ['thickness', layout.SILK_W]]]])
     fp.append(['embedded_fonts', 'no'])
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run

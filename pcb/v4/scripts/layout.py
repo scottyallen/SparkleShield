@@ -70,5 +70,23 @@ LED_PLASTIC_MIN = 0.2
 # 1.6 mm (the 1206 body width); pad length, and so the solder fillet at each
 # end, is unchanged.
 NARROW_CAPS = ('C7', 'C13', 'C14')
+
+# Project copper rules (tighter than JLCPCB's minimums). gen_project.py writes
+# them into the board setup and restates them as custom DRC rules, gen_pcb.py
+# uses them for the pours and the front return channels.
+MIN_CLEARANCE = 0.2         # track/pad/via spacing
+POUR_CLEARANCE = 0.25       # pour to other-net copper
+COPPER_EDGE = 0.3           # copper to the board edge and the LED cutouts
+MIN_TRACK = 0.2
+MIN_DRILL = 0.3
+MIN_VIA_ANNULAR = 0.13
+MIN_HOLE_CLEARANCE = 0.25
+MIN_HOLE_TO_HOLE = 0.25
 CAP_NARROW_W = 1.6
 CAP_NARROW_FP = 'C_1206_3216Metric_Pad1.33x1.60mm_HandSolder'
+
+# Silkscreen text: JLCPCB says characters under 1.0 mm high or 0.15 mm stroke
+# are unidentifiable (capabilities page, read 2026-12-28), so every silkscreen
+# text is at least this size, which the JLCPCB rules in the DRC rule file check.
+SILK_H = 1.0
+SILK_W = 0.15

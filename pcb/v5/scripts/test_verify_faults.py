@@ -3,8 +3,8 @@ of the board, run verify.py on the copy, and expect that check (and nothing
 else unexpected) to FAIL. The real board is never touched.
 
 Run with KiCad's Python, from anywhere:
-    <kicad python> scripts/test_verify_faults.py [text]
-With an argument, only the faults whose name contains that text are planted.
+    <kicad python> scripts/test_verify_faults.py [text ...]
+With arguments, only the faults whose name contains one of them are planted.
 Exits non-zero if a planted fault is not caught.
 """
 import os
@@ -95,6 +95,31 @@ def f_ordinary_header(b):
                                 'PinHeader_1x%02d_P2.54mm_Vertical.step' % n)
 
 
+def f_cap_near_plastic(b):
+    # C8 sits 0.56 mm from the D0-D7 header plastic; 0.3 mm closer is too close.
+    move(b.FindFootprintByReference('C8'), 0.3, 0)
+
+
+def f_cap_over_usb(b):
+    # C11 moved over the USB-B shell, and ordinary headers so the room under it runs out.
+    move(b.FindFootprintByReference('C11'), 14.0, 8.0)
+    f_ordinary_header(b)
+
+
+def f_cap_on_signal(b):
+    b.FindFootprintByReference('C3').FindPadByNumber('1').SetNet(net_of(b, 'D25', '1'))
+
+
+def f_net_needs_cap(b):
+    # Cut JP1 pin 1's own way into the front VCC pour: its only remaining path
+    # to VCC is then C15's pad and stub. The pad's zone connection is set to
+    # none on both layers, so only the cap's trace reaches it.
+    p = b.FindFootprintByReference('JP1').FindPadByNumber('1')
+    p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+    b.FindFootprintByReference('JP1').SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+
+
 # (name, fault, text that must appear in a FAIL line)
 FAULTS = [
     ('LED moved 0.02 mm', f_led_moved, 'D1..D70 at v3'),
@@ -110,11 +135,13 @@ FAULTS = [
     ('D44 model shifted 0.3 mm', f_model_offset, 'centre of its own pad'),
     ('D2 model removed', f_model_missing, 'centre of its own pad'),
     ('ordinary headers instead of the tall ones', f_ordinary_header, 'clear it by'),
+    ('C8 0.3 mm closer to the header plastic', f_cap_near_plastic, 'clears the header plastic'),
+    ('C11 over the USB-B shell on ordinary headers', f_cap_over_usb, 'capacitors over the USB-B shell'),
+    ('C3 pad 1 on a data net', f_cap_on_signal, 'pad 1 on VCC'),
+    ('JP1 pin 1 reaching VCC only through C15', f_net_needs_cap, 'no net depends on a cap'),
 ]
 
 os.makedirs(os.path.dirname(FAULT), exist_ok=True)
-if len(sys.argv) > 1:
-    FAULTS = [f for f in FAULTS if sys.argv[1] in f[0]]
 missed = []
 picked = [f for f in FAULTS if not sys.argv[1:] or any(w in f[0] for w in sys.argv[1:])]
 for name, fault, want in picked:

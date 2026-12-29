@@ -1,13 +1,19 @@
 """Generate SparkleShield.kicad_sch (KiCad 10) for the Sparkle Shield v5, and
 the project symbol library SparkleShield.kicad_sym that holds the WS2812D-F5.
 
-The netlist is the v3 one, with no capacitors (v3 had none, and the WS2812D-F5
-datasheet says the LED needs no filter capacitor):
+The netlist is the v3 one plus optional shared decoupling (v4's scheme and parts):
   Arduino 5V -> SJ1 (bridged solder jumper) -> VCC
   Arduino D6 -> SJ2 (bridged solder jumper) -> DI -> D1 DIN, wire pad TP1 "DI"
   D1..D70 daisy chain, D70 DOUT -> wire pad TP2 "DO"
   JP1 screw terminal: pin 1 VCC, pin 2 GND
   Arduino GND x3 -> GND; all other Arduino pins no-connect
+  C1..C14 100 nF and C15 10 uF, each VCC to GND (optional: nothing else
+  depends on them, so a board with none fitted works the same)
+
+The LED bought is the WS2812D-F5-V6 (LCSC C55629711): the same drawing and pin
+order as the WS2812D-F5, but its datasheet (V1.1, page 6) shows 100 nF per LED
+and it takes colour data in RGB order, not GRB. The symbol keeps the name
+WS2812D-F5; the value is the V6 part.
 
 WS2812D-F5 pins (Worldsemi datasheet, led_geometry.PINS): 1 DOUT, 2 VDD,
 3 GND, 4 DIN. KiCad has no WS2812D symbol, so SparkleShield:WS2812D-F5 is the
@@ -45,6 +51,7 @@ LIBS = {
     'Jumper:SolderJumper_2_Bridged': ('Jumper', 'SolderJumper_2_Bridged'),
     'Connector:Screw_Terminal_01x02': ('Connector', 'Screw_Terminal_01x02'),
     'Connector:TestPoint': ('Connector', 'TestPoint'),
+    'Device:C': ('Device', 'C'),
     'MCU_Module:Arduino_UNO_R3': ('MCU_Module', 'Arduino_UNO_R3'),
     'power:VCC': ('power', 'VCC'),
     'power:GND': ('power', 'GND'),
@@ -57,6 +64,7 @@ FP = {
     'JP1': 'SparkleShield:TerminalBlock_1x02_P2.54mm_Horizontal_NoPegs',
     'TP': 'SparkleShield:WirePad_D1.6mm_Drill0.9mm',
     'J1': 'SparkleShield:Arduino_UNO_R3_Shield_v3',
+    'C': 'Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder',
 }
 
 
@@ -233,8 +241,27 @@ def build():
     s.text('External 5V input (pin 1 = +5V/VCC, pin 2 = GND).\nCut SJ1 when powering the LEDs from here\n'
            'and not from the Arduino.', 22.86, 22.86)
 
-    s.text('No capacitors: v3 had none, and the WS2812D-F5 datasheet says the LED needs no filter capacitor.',
-           22.86, 172.72)
+    # ---------------- Decoupling capacitors (optional) ----------------
+    C = 'Device:C'
+    num_small = layout.NUM_SMALL_CAPS
+    s.text('Optional shared decoupling: %d x 100nF round the LED grid, 1 x 10uF beside JP1, all on the back.\n'
+           'Nothing else depends on them: fit all, some or none.' % num_small, 22.86, 172.72)
+    per_row = 8
+    for i in range(num_small + 1):
+        cx = 25.4 + (i % per_row) * 15.24
+        cy = 187.96 + (i // per_row) * 25.4
+        ref = 'C%d' % (i + 1)
+        val = '10uF' if i == num_small else '100nF'
+        # The caps in the narrow strips beside the header plastic get 1.6 mm wide pads.
+        cfp = 'SparkleShield:' + layout.CAP_NARROW_FP if ref in layout.NARROW_CAPS else FP['C']
+        s.symbol(C, ref, val, cx, cy, cfp, fields_at=((cx + 2.54, cy - 1.27), (cx + 2.54, cy + 1.27)),
+                 extra_props={'LCSC': layout.CAP_LCSC[val]})
+        p1 = s.pin(C, cx, cy, '1')
+        p2 = s.pin(C, cx, cy, '2')
+        s.wire(p1, (p1[0], p1[1] - 2.54))
+        s.power('VCC', p1[0], p1[1] - 2.54)
+        s.wire(p2, (p2[0], p2[1] + 2.54))
+        s.power('GND', p2[0], p2[1] + 2.54)
 
     # ---------------- LED chain ----------------
     L = 'SparkleShield:' + LED_SYM
@@ -245,8 +272,8 @@ def build():
     for n in range(1, 71):
         r, k = divmod(n - 1, 10)
         x, y = x0 + k * dx, y0 + r * dy
-        s.symbol(L, 'D%d' % n, LED_SYM, x, y, FP['LED'], fields_at=((x + 2.54, y - 6.35), (x + 2.54, y + 6.35)),
-                 hide_value=True)
+        s.symbol(L, 'D%d' % n, layout.LED_VALUE, x, y, FP['LED'], fields_at=((x + 2.54, y - 6.35), (x + 2.54, y + 6.35)),
+                 hide_value=True, extra_props={'LCSC': layout.LED_LCSC})
         vdd = s.pin(L, x, y, pin['VDD'])
         vss = s.pin(L, x, y, pin['GND'])
         din = s.pin(L, x, y, pin['DIN'])
@@ -313,8 +340,8 @@ def write_led_symbol():
                 if x and x[0] == 'property':
                     val = {'Value': LED_SYM, 'Footprint': FP['LED'],
                            'Datasheet': 'https://www.world-semi.com',
-                           'Description': 'WS2812D-F5 5 mm through-hole RGB LED with integrated controller '
-                                          '(1 DOUT, 2 VDD, 3 GND, 4 DIN)',
+                           'Description': 'WS2812D-F5 / WS2812D-F5-V6 5 mm through-hole RGB LED with integrated '
+                                          'controller (1 DOUT, 2 VDD, 3 GND, 4 DIN; the V6 takes RGB colour order)',
                            'ki_fp_filters': 'LED*WS2812D*F5*'}.get(x[1])
                     if val is not None:
                         x[2] = Q(val)

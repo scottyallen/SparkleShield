@@ -54,3 +54,35 @@ JOINT_EXTRA = 0.3
 
 # Supply: 70 LEDs at up to about 36 mA each (full white).
 LED_MAX_MA = 36
+
+# Optional shared decoupling (v4's scheme and parts): 1206 hand-solder pads on
+# the back, VCC to GND, 100 nF spread round the LED grid plus one 10 uF beside
+# JP1. Every LED pad is through-hole, so the back under the grid is taken by
+# pads and joints and the caps sit in the margins and edge strips:
+#   C1-C7    top margin, one above each column
+#   C8-C10   left edge strip, beside the D0-D7 and D8-SCL header plastic
+#   C11-C12  bottom left corner, below the D8-SCL header
+#   C13-C14  right edge strip, beside the analog and power header plastic
+#   C15      10 uF, right strip below the power header, wired to JP1 pin 1
+# The pads are only ever on VCC and GND, so a board with none fitted is wired
+# exactly the same.
+NUM_SMALL_CAPS = 14
+CAP_LCSC = {'100nF': 'C24497', '10uF': 'C9807'}
+# Minimum plan-view gap between any cap pad or body and the header plastic, as
+# v4 (room for a hand-soldered 1206 fillet). verify.py measures it and the
+# custom rule in jlcpcb.kicad_dru makes DRC enforce it.
+CAP_PLASTIC_MIN = 0.5
+# The edge strips beside the plastic are 2.54 mm wide (board edge to plastic).
+# As v4, the caps there use the stock 1206 hand-solder pad narrowed from 1.8 to
+# 1.6 mm (the body width); pad length, and so the end fillets, unchanged.
+NARROW_CAPS = ('C8', 'C9', 'C10', 'C13', 'C14')
+CAP_NARROW_W = 1.6
+CAP_NARROW_FP = 'C_1206_3216Metric_Pad1.33x1.60mm_HandSolder'
+# Tallest fitted cap under the board: a 1206 10 uF is up to 1.6 mm thick, plus
+# 0.2 mm of solder under it.
+CAP_H = 1.8
+
+# The LED actually bought: WS2812D-F5-V6, same drawing and pin order as the
+# WS2812D-F5 (datasheet V1.1), but it takes colour data in RGB order, not GRB.
+LED_VALUE = 'WS2812D-F5-V6'
+LED_LCSC = 'C55629711'

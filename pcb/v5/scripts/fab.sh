@@ -17,8 +17,9 @@ kicad-cli pcb export drill --format excellon --excellon-units mm --generate-map 
 (cd fab && zip -q -r ../SparkleShield-v5-gerbers.zip . && mv ../SparkleShield-v5-gerbers.zip .)
 
 # BOM (grouped by value + footprint; solder jumpers are excluded in the schematic).
-kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},Datasheet' \
-  --labels 'Refs,Value,Footprint,Qty,Datasheet' --group-by 'Value,Footprint' --ref-range-delimiter '' \
+# The capacitors are optional: the BOM lists all 15, a board works with none.
+kicad-cli sch export bom --fields 'Reference,Value,Footprint,${QUANTITY},LCSC,Datasheet' \
+  --labels 'Refs,Value,Footprint,Qty,LCSC,Datasheet' --group-by 'Value,Footprint' --ref-range-delimiter '' \
   -o bom.csv $SCH 2>&1 | quiet
 
 # Schematic.

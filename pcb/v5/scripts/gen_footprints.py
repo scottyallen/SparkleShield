@@ -10,6 +10,8 @@ Footprints:
   WirePad_D1.6mm_Drill0.9mm                 v3's "1,6/0,9" wire pad.
   SolderJumper-2_P1.016mm_Bridged_v3        v3's PAD-JUMPER-2-NC_BY_TRACE: two
       0.635 x 1.27 mm pads 1.016 mm apart, joined by a cuttable copper bridge.
+  C_1206_3216Metric_Pad1.33x1.60mm_HandSolder  stock 1206 hand-solder cap
+      with 1.6 mm wide pads, for the caps in the strips beside the headers (as v4).
 
 The LED footprint, LED_WS2812D-F5_Zigzag_P2.54mm, is written by
 gen_led_footprint.py from led_geometry.py.
@@ -298,9 +300,39 @@ def jumper_footprint():
     return name, fp
 
 
+def narrow_cap_footprint():
+    """Stock 1206 hand-solder capacitor with the pads narrowed to layout.CAP_NARROW_W (as v4).
+
+    Only the pad width (across the cap) and the courtyard change; pad length,
+    pad position, silkscreen, fab outline and 3D model are stock.
+    """
+    src = os.path.join(STOCK, 'Capacitor_SMD.pretty', 'C_1206_3216Metric_Pad1.33x1.80mm_HandSolder.kicad_mod')
+    with open(src) as f:
+        fp = parse(f.read())
+    name = layout.CAP_NARROW_FP
+    fp[1] = Q(name)
+    w = layout.CAP_NARROW_W
+    for x in fp:
+        if not isinstance(x, list):
+            continue
+        if x[0] == 'descr':
+            x[1] = Q('Capacitor SMD 1206 (3216 Metric), stock C_1206_3216Metric_Pad1.33x1.80mm_HandSolder '
+                     'with the pads narrowed from 1.8 to %.2f mm (the body width) to fit the 2.54 mm strips '
+                     'beside the Arduino header plastic. Pad length and position unchanged.' % w)
+        elif x[0] == 'property' and x[1] == 'Value':
+            x[2] = Q(name)
+        elif x[0] == 'pad':
+            find(x, 'size')[2] = w
+        elif x[0] == 'fp_rect' and find(x, 'layer')[1] == 'F.CrtYd':
+            find(x, 'start')[2] = -(w / 2 + 0.25)
+            find(x, 'end')[2] = w / 2 + 0.25
+    return name, fp
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fp in (arduino_footprint(), terminal_footprint(), wirepad_footprint(), jumper_footprint()):
+    for name, fp in (arduino_footprint(), terminal_footprint(), wirepad_footprint(), jumper_footprint(),
+                     narrow_cap_footprint()):
         with open(os.path.join(OUT, name + '.kicad_mod'), 'w') as f:
             f.write(dump(fp) + '\n')
         print('wrote', name)

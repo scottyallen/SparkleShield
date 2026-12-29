@@ -88,11 +88,15 @@ def shield_on_uno():
         group = led_refs[start:start + 10]
         columns.append(bd.Compound(label=f"column_{start // 10 + 1}_{group[0]}_to_{group[-1]}",
                                    children=[nest(r, refs[r]) for r in group]))
-    other = [nest(r, refs[r]) for r in sorted(refs) if r not in led_refs and r != "J1"]
+    # The optional decoupling caps on the back, C1..C15, in their own group.
+    cap_refs = sorted((r for r in refs if re.fullmatch(r"C\d+", r)), key=led_number)
+    caps = [nest(r, refs[r]) for r in cap_refs]
+    other = [nest(r, refs[r]) for r in sorted(refs) if r not in led_refs and r not in cap_refs and r != "J1"]
     shield = bd.Compound(label="shield_v5", children=[
         nest("board", board),
         bd.Compound(label="leds", children=columns),
         nest("headers_J1", refs.get("J1", [])),
+        bd.Compound(label="capacitors", children=caps),
         bd.Compound(label="other_parts", children=other),
     ])
 

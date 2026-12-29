@@ -57,7 +57,7 @@
 				(justify left top)
 			)
 		)
-		(property "Description" "WS2812D-F5 5 mm through-hole RGB LED with integrated controller (1 DOUT, 2 VDD, 3 GND, 4 DIN)"
+		(property "Description" "WS2812D-F5 / WS2812D-F5-V6 5 mm through-hole RGB LED with integrated controller (1 DOUT, 2 VDD, 3 GND, 4 DIN; the V6 takes RGB colour order)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

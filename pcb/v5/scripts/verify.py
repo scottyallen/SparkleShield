@@ -28,12 +28,25 @@ Usage: <kicad python> scripts/verify.py [board.kicad_pcb]   (default: pcb/v5/Spa
    lead trimmed to led_geometry.LEG_BELOW plus a layout.JOINT_EXTRA solder
    blob. Fails if that room is under CLEAR_MIN. The ordinary-header figure
    is printed for comparison.
+   The decoupling caps are checked the same way: any cap over either part
+   needs layout.CAP_H (body plus solder) + CLEAR_MIN of room; the plan-view
+   margin of every cap is printed.
 7. Supply copper (a report): width of the front VCC pour strip beside each
    column and of the top and bottom margins.
+8. Optional decoupling caps: C1..C14 are 100 nF and C15 10 uF, all on the
+   back, pad 1 on VCC and pad 2 on GND and nothing else; with every cap
+   footprint (pads included) taken off a copy of the board, nothing is left
+   unconnected, so no net depends on a cap. Header plastic: J1's pads are
+   grouped into the four header pieces, each with a plan-view plastic
+   rectangle (layout.HEADER_PLASTIC_W wide, half a pitch past the end pins);
+   every cap pad and body must clear it by >= layout.CAP_PLASTIC_MIN.
 Exits non-zero if a check fails.
 """
+import json
 import math
 import os
+import shutil
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -136,7 +149,6 @@ used = {'5', '6', '7', '21', '29'}
 bad = [p.GetNumber() for p in fps['J1'].Pads() if p.GetNumber() not in used and p.GetNetname()
        and not p.GetNetname().startswith('unconnected-')]
 check(not bad, 'every other Arduino pin unconnected' + (' (bad: %s)' % bad if bad else ''))
-check(not any(r.startswith('C') for r in fps), 'no capacitors')
 
 # ---------------------------------------------------------------- 2. positions
 print('== 2. positions against v3 (tolerance %.2f mm)' % POS_TOL)
@@ -256,6 +268,24 @@ def plan_dist(A, B):
     return poly_dist(A, B)
 
 
+CAPS = sorted((r for r in fps if r[0] == 'C' and r[1:].isdigit()), key=lambda r: int(r[1:]))
+
+
+def cap_shapes(fp):
+    """(description, plan polygon) of a cap's two back pads and its 3.2 x 1.6 mm 1206 body."""
+    out = [('%s pad %s' % (fp.GetReference(), p.GetNumber()), poly) for p in fp.Pads()
+           for poly in pad_polys(p, pcbnew.B_Cu)]
+    a, b = xy(fp.FindPadByNumber('1').GetPosition()), xy(fp.FindPadByNumber('2').GetPosition())
+    c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    L = dist(a, b)
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    v = (-u[1], u[0])
+    out.append(('%s body' % fp.GetReference(),
+                [(c[0] + i * 1.6 * u[0] + j * 0.8 * v[0], c[1] + i * 1.6 * u[1] + j * 0.8 * v[1])
+                 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    return out
+
+
 # ---------------------------------------------------------------- 4. pad gaps
 print('== 4. copper gaps between pads')
 items = []   # (net, ref, pad, polygon, bbox); every pad on F.Cu (all THT pads and the jumpers)
@@ -366,6 +396,14 @@ for kname, (x0, y0, x1, y1), h in (('USB-B shell', layout.USB_KEEPOUT, layout.US
     print('      room: bare board %.2f mm, bare lead tip %.2f mm, joint with solder %.2f mm '
           '(ordinary header: joint %.2f mm)' % (bare, bare - g.LEG_BELOW, room, layout.STACK_GAP_STD - h - joint))
     check(not over or room >= CLEAR_MIN, 'joints over the %s clear it by %.2f mm (>= %.1f mm)' % (kname, room, CLEAR_MIN))
+    cap_rows = sorted((plan_dist(poly, K), d) for ref in CAPS for d, poly in cap_shapes(fps[ref]))
+    cap_over = sorted(set(d.split(' ')[0] for m, d in cap_rows if m == 0.0), key=lambda r: int(r[1:]))
+    cap_room = bare - layout.CAP_H
+    print('      caps: %s over it; nearest in plan view %.2f mm (%s); a cap over it would have %.2f mm '
+          '(%.1f mm bare - %.1f mm cap and solder)' % (', '.join(cap_over) or 'none',
+                                                       cap_rows[0][0], cap_rows[0][1], cap_room, bare, layout.CAP_H))
+    check(not cap_over or cap_room >= CLEAR_MIN, 'capacitors over the %s clear it by %.2f mm (>= %.1f mm)%s' % (
+        kname, cap_room, CLEAR_MIN, '' if cap_over else ' (none over it)'))
 
 # ---------------------------------------------------------------- 7. supply copper (report)
 print('== 7. front VCC pour widths (report)')
@@ -412,6 +450,91 @@ print('   bottom margin, narrowest height away from the DO pad: %.2f mm at x %.1
 amps = 70 * layout.LED_MAX_MA / 1000.0
 print('   full white: %d LEDs x %d mA = %.2f A in total, %.2f A per column' % (
     70, layout.LED_MAX_MA, amps, amps / 7))
+
+# ---------------------------------------------------------------- 8. decoupling caps
+print('== 8. optional decoupling caps')
+vals = {r: fps[r].GetValue() for r in CAPS}
+want = {'C%d' % i: '100nF' for i in range(1, layout.NUM_SMALL_CAPS + 1)}
+want['C%d' % (layout.NUM_SMALL_CAPS + 1)] = '10uF'
+check(vals == want, '%d x 100nF (C1..C%d) and 1 x 10uF (C%d)' % (
+    layout.NUM_SMALL_CAPS, layout.NUM_SMALL_CAPS, layout.NUM_SMALL_CAPS + 1)
+    + ('' if vals == want else ' (got %s)' % vals))
+bad = [r for r in CAPS if not fps[r].IsFlipped()]
+check(not bad, 'every cap on the back' + (' (bad: %s)' % bad if bad else ''))
+bad = [r for r in CAPS if pad(r, '1').GetNetname() != 'VCC' or pad(r, '2').GetNetname() != 'GND'
+       or len(list(fps[r].Pads())) != 2]
+check(not bad, 'every cap pad 1 on VCC, pad 2 on GND, and nothing else' + (' (bad: %s)' % bad if bad else ''))
+def header_pieces(fp):
+    """J1's pads grouped into the header pieces: runs of pins at one pitch in a column (as v4)."""
+    cols_ = {}
+    for p in fp.Pads():
+        c = xy(p.GetPosition())
+        cols_.setdefault(round(c[0], 3), []).append((c[1], int(p.GetNumber())))
+    pieces = []
+    for x, pins in sorted(cols_.items()):
+        pins.sort()
+        run_ = [pins[0]]
+        for pin in pins[1:]:
+            if pin[0] - run_[-1][0] > layout.HEADER_PITCH + 0.01:
+                pieces.append((x, run_))
+                run_ = [pin]
+            else:
+                run_.append(pin)
+        pieces.append((x, run_))
+    out = []
+    for x, run_ in pieces:
+        hw = layout.HEADER_PLASTIC_W / 2
+        y0, y1 = run_[0][0] - layout.HEADER_PITCH / 2, run_[-1][0] + layout.HEADER_PITCH / 2
+        nums = sorted(n for _, n in run_)
+        out.append(('%d-pin piece (J1 pads %d-%d)' % (len(run_), nums[0], nums[-1]),
+                    [(x - hw, y0), (x + hw, y0), (x + hw, y1), (x - hw, y1)]))
+    return out
+
+
+pieces = header_pieces(fps['J1'])
+check(sorted(int(n.split('-')[0]) for n, _ in pieces) == [6, 8, 8, 10], 'J1 splits into 8, 10, 6 and 8 pin header pieces')
+per_cap = {}
+for ref in CAPS:
+    for d, poly in cap_shapes(fps[ref]):
+        per_cap[ref] = min(per_cap.get(ref, (float('inf'), None)), min((plan_dist(poly, P), d + ' to the ' + pn)
+                                                                         for pn, P in pieces))
+worst = min(per_cap.values())
+print('   header plastic, plan-view gap per cap (pads and body): %s' % ', '.join(
+    '%s %.2f' % (r, per_cap[r][0]) for r in CAPS))
+check(worst[0] >= layout.CAP_PLASTIC_MIN, 'every cap pad and body clears the header plastic by >= %.1f mm '
+      '(min %.3f mm, %s)' % (layout.CAP_PLASTIC_MIN, worst[0], worst[1]))
+
+# No net may depend on a cap: take every cap footprint, pads included, off a
+# copy of the board and let kicad-cli's DRC count what is left unconnected.
+# (pcbnew's own connectivity object is not usable from this Python.) The
+# copy keeps the saved zone fill, and the cap stubs left dangling are expected
+# and only counted. It runs last: loading a second board invalidates the first
+# board's footprints in this Python.
+nocaps_dir = os.path.join(PROJ, 'build', 'nocaps')
+os.makedirs(nocaps_dir, exist_ok=True)
+nocaps = os.path.join(nocaps_dir, 'SparkleShield.kicad_pcb')
+for f in ('SparkleShield.kicad_pro', 'SparkleShield.kicad_dru'):
+    if os.path.exists(os.path.join(PROJ, f)):
+        shutil.copy(os.path.join(PROJ, f), nocaps_dir)
+bare_board = pcbnew.LoadBoard(BOARD)
+for ref in CAPS:
+    bare_board.Remove(bare_board.FindFootprintByReference(ref))
+bare_board.Save(nocaps)
+report = os.path.join(nocaps_dir, 'drc.json')
+if os.path.exists(report):
+    os.remove(report)
+subprocess.run(['kicad-cli', 'pcb', 'drc', '--severity-all', '--format', 'json', '-o', report, nocaps],
+               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+drc = json.load(open(report))
+left = len(drc['unconnected_items'])
+kinds = {}
+for v in drc['violations']:
+    # The copy sits outside the project, so its footprints cannot be looked up in the library.
+    if v['type'] != 'lib_footprint_issues':
+        kinds[v['type']] = kinds.get(v['type'], 0) + 1
+print('   board with no caps: DRC %s' % (', '.join('%s x%d' % kv for kv in sorted(kinds.items())) or 'clean'))
+check(left == 0, 'with every cap footprint (pads too) taken off, %d items unconnected (no net depends on a cap)' % left)
+
 
 print('== %s' % ('ALL CHECKS PASS' if not failures else '%d CHECK(S) FAILED' % len(failures)))
 sys.exit(1 if failures else 0)

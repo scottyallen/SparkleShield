@@ -18,6 +18,12 @@ a GND pour. The LEDs are through-hole, so every pad is on both layers:
     gap keeps a VCC strip beside the left-hand column's VDD pads that joins the
     top and bottom margins.
   - DO and its pad are on the back, so the front's bottom margin stays whole.
+
+Optional decoupling (layout.py lists where each cap goes): 1206 pads on the
+back in the margins and edge strips. Each cap's GND pad sits in the back GND
+pour; its VCC pad drops to the front VCC pour through a via beside it (C15's
+goes straight to JP1 pin 1 instead). The pads are only on VCC and GND, so
+nothing else depends on a cap being fitted.
 """
 import math
 import os
@@ -41,6 +47,7 @@ LED_ROT = layout.LED_ROT
 
 W_DATA = 0.25
 W_5V = 0.8
+W_CAP = 0.5
 VIA_D, VIA_DRILL = 0.6, 0.3
 
 # Column return: front run this far right of the left-hand column's LED
@@ -305,6 +312,45 @@ p5 = pad_pos(j1, '5')
 s1 = pad_pos(sj1, '1')
 track([p5, (54.9, p5[1]), (54.9, s1[1]), s1], W_5V, pcbnew.F_Cu, ard5)
 
+# ---------------------------------------------------------------- decoupling caps
+# (ref, centre, pad 1 (VCC) direction, VCC via, label centre, label angle).
+# All on the back. Pad 1 is VCC, pad 2 GND (as the schematic wires them).
+caps = []
+# Top margin: one horizontal cap above each column, VCC pad on the right. Its
+# via sits in the gap right of the column, 0.45 mm clear of the column-return
+# via, and the label stands upright in the 1.9 mm slot before the next cap.
+for c in range(7):
+    cx = COL_X[c]
+    caps.append(('C%d' % (c + 1), (cx + 0.6, 1.5), (1, 0), (cx + 2.9, 3.05), (cx + 3.775, 1.55), 90))
+# Edge strips beside the header plastic (2.54 mm wide): narrow-pad caps along
+# the strip, centred 1.18 mm from the edge as v4 (0.56 mm from the plastic,
+# 0.38 mm from the edge), VCC via in line above pad 1 and the label below
+# pad 2. Each via sits half a pitch between two header pins, where the front
+# pin labels leave a gap.
+EDGE_CAP_X = 1.18
+for ref, x, via_y in (('C8', EDGE_CAP_X, 10.16), ('C9', EDGE_CAP_X, 29.464), ('C10', EDGE_CAP_X, 39.624),
+                      ('C13', W - EDGE_CAP_X, 10.16), ('C14', W - EDGE_CAP_X, 21.59)):
+    y0 = via_y + 2.8
+    caps.append((ref, (x, y0), (0, -1), (x, via_y), (x + (0.09 if x < W / 2 else -0.09), y0 + 3.9), 90))
+# Bottom left corner, below the D8..SCL header (its plastic ends at y 52.32):
+# two stock-pad caps, VCC via to the right of pad 1, label right of the via.
+for ref, y0 in (('C11', 55.6), ('C12', 61.6)):
+    caps.append((ref, (1.6, y0), (0, -1), (3.5, y0 - 1.5625), (4.9, y0), 90))
+# 10 uF bulk cap beside JP1, VCC pad 1 down and wired straight to JP1 pin 1 on
+# the back; its label carries the value.
+caps.append(('C15', (53.975, 57.6), (0, 1), None, (51.9, 57.6), 90))
+assert len(caps) == layout.NUM_SMALL_CAPS + 1
+for ref, pos, d, vpos, tpos, trot in caps:
+    fp = place_toward(ref, pos, True, d)
+    hide_texts(fp)
+    p1 = pad_pos(fp, '1')
+    if vpos is None:
+        track([p1, pad_pos(jp1, '1')], W_CAP, pcbnew.B_Cu, VCC)
+    else:
+        via(vpos, VCC)
+        track([p1, vpos], W_CAP, pcbnew.B_Cu, VCC)
+    text(ref + (' ' + fp.GetValue() if ref == 'C15' else ''), tpos, 1.0, pcbnew.B_SilkS, trot)
+
 # ---------------------------------------------------------------- pours
 for layer, net in ((pcbnew.F_Cu, VCC), (pcbnew.B_Cu, GND)):
     z = pcbnew.ZONE(board)
@@ -347,6 +393,9 @@ text('-', (51.3, V3['JP1'][1] + 2.54), 1.0, B)
 text('Ext 5V', (50.2, 64.1), 1.0, B, 90)
 # Back: in the gap between columns 4 and 5, where v3 had one of its six copies.
 text('Solder all the things!', ((COL_X[3] + COL_X[4]) / 2, 35.0), 1.0, B, 90)
+# Back: value legend for the 100 nF caps (C15 carries its own value), in the
+# gap between columns 3 and 4.
+text('C1-C%d 100nF' % layout.NUM_SMALL_CAPS, ((COL_X[2] + COL_X[3]) / 2, 35.0), 1.0, B, 90)
 
 # ---------------------------------------------------------------- settings
 ds = board.GetDesignSettings()

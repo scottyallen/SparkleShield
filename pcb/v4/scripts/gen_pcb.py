@@ -286,7 +286,7 @@ caps.append(('C12', (51.4, 1.25 - S), (-1, 0), (-0.2, 1.55), (51.4, 3.15 - S))) 
 caps.append(('C13', (EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
 caps.append(('C14', (EDGE_CAP_X, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
 # Below the power header (plastic ends at y 43.18), 0.7 mm clear of it.
-caps.append(('C15', (52.85, 46.1), (0, -1), (0, 1.4), None))   # named in the legend
+caps.append(('C15', (52.85, 46.1), (0, -1), (0, 1.4), (54.75, 46.1), 90))   # also named in the legend
 for cap in caps:
     ref, pos, d, voff, tpos = cap[:5]
     trot = cap[5] if len(cap) > 5 else 0

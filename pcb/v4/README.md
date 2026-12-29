@@ -121,6 +121,14 @@ LCSC price per strip, fetched 2026-12-28 (508 in stock then):
 | 400 | $0.2131 |
 | 1000 | $0.2016 |
 
+## Sample boards: order two thicknesses
+
+Order the first samples in **both 1.6 mm (standard) and 0.8 mm**, from the same gerbers. Board thickness is a setting on the order, not in the files (the KiCad stackup stays at 1.6 mm).
+
+- **Why 0.8 mm:** so the LEDs sit flush with the front. In KiCad's 3D model the MINI-E lens face is 0.755 mm above the back surface of the board. On a 1.6 mm board that leaves the lens about 0.8 mm down inside its cutout. On a 0.8 mm board it comes out level with the front surface, to within a few hundredths of a millimetre.
+- **What does not change:** the header plastic still sits against the back, so the height above the Uno and the clearances over the USB-B socket and barrel jack are the same. The header's short pins stand 2.2 mm proud of the front instead of 1.4 mm.
+- **What to compare on the samples:** how the light looks (flush against recessed), and stiffness. A 0.8 mm board with 70 cutouts will flex more when it is pushed into the Uno's sockets, and flexing is hard on surface-mount solder joints. Nothing about the 0.8 mm option has been modelled or tested; that is what the samples are for.
+
 ## Verification (all scripted, see `scripts/`)
 
 - **ERC:** 0 violations. **DRC:** `kicad-cli pcb drc --schematic-parity --refill-zones --severity-all` gives 0 violations, 0 unconnected and 0 parity issues on the final board, with every warning enabled and no exclusions. kicad-cli 10.0.5 has sometimes aborted inside `--refill-zones` on macOS (a Swift array fault); `build.sh` then falls back to checking the zone fill that `gen_pcb.py` saves with the project rules.

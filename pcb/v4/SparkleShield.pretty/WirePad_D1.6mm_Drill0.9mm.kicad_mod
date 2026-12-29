@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -1.8 0)
 		(layer "F.Fab")
-		(uuid "84619a9d-5e31-5ea0-a7f7-a32a7982f90b")
+		(uuid "0cb98006-c6fd-55f9-80b2-65de7769c0d4")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -19,7 +19,7 @@
 	(property "Value" "WirePad_D1.6mm_Drill0.9mm"
 		(at 0 1.8 0)
 		(layer "F.Fab")
-		(uuid "eb587175-c58a-5176-b930-7dece290df74")
+		(uuid "a1a1751c-f329-56ea-bfbf-8c0686e2f964")
 		(effects
 			(font
 				(size 0.8 0.8)
@@ -37,7 +37,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "05e0fd04-e0d9-501e-b4ae-4eabb3ded431")
+		(uuid "7919cd05-5800-5d0d-901c-f96bbd781761")
 	)
 	(pad "1" thru_hole circle
 		(at 0 0)
@@ -45,7 +45,7 @@
 		(drill 0.9)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
-		(uuid "6370dc53-7012-53d7-b625-b48bb4ae81f6")
+		(uuid "f643eb16-59bd-5035-a97e-37d900654965")
 	)
 	(embedded_fonts no)
 )

@@ -2,3 +2,111 @@
 (rule "Capacitors clear of the header plastic"
   (condition "(A.Reference == 'J1' && B.Reference == 'C*') || (A.Reference == 'C*' && B.Reference == 'J1')")
   (constraint courtyard_clearance (min 0.25mm)))
+
+# JLCPCB limits for a 2-layer, 1 oz FR-4 board, as custom KiCad rules.
+# Source: https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-28.
+# Rule layout follows github.com/labtroll/KiCad-DesignRules (JLCPCB.kicad_dru).
+# KiCad gives later rules priority, so general rules come first.
+
+# "Min. track width and spacing (1 oz): 1- and 2-layer 0.10 / 0.10 mm"
+(rule "JLC track width"
+	(condition "A.Type == 'track'")
+	(constraint track_width (min 0.10mm)))
+
+(rule "JLC copper spacing"
+	(condition "A.Net != B.Net")
+	(constraint clearance (min 0.10mm)))
+
+# "SMD pad to pad clearance (different nets): 0.15mm"
+(rule "JLC SMD pad to pad"
+	(condition "A.Type == 'pad' && B.Type == 'pad' && A.Net != B.Net")
+	(constraint clearance (min 0.15mm)))
+
+# "Copper clearance from routed board edges: >= 0.2 mm", same for routed slots
+(rule "JLC copper to routed edge or slot"
+	(constraint edge_clearance (min 0.2mm)))
+
+# "2-layer: 0.15 - 6.3 mm" drill; "Preferred Min. Via hole size: 0.2mm"
+(rule "JLC hole size"
+	(constraint hole_size (min 0.2mm) (max 6.3mm)))
+
+# "Min. Non-plated holes: 0.50mm"
+(rule "JLC non-plated hole size"
+	(condition "A.Type == 'pad' && !A.isPlated()")
+	(constraint hole_size (min 0.5mm)))
+
+# "Via diameter should be 0.1mm (0.15mm preferred) larger than Via hole size"
+(rule "JLC via annular ring"
+	(condition "A.Type == 'via'")
+	(constraint annular_width (min 0.075mm)))
+
+# "PTH annular ring >= 0.20mm; 2-layer 1 oz: recommended 0.25 mm or above; absolute minimum 0.18 mm"
+(rule "JLC PTH pad annular ring"
+	(condition "A.Type == 'pad' && A.isPlated()")
+	(constraint annular_width (min 0.20mm)))
+
+# "Via Hole-to-Hole Spacing: 0.2mm"
+(rule "JLC hole to hole"
+	(constraint hole_to_hole (min 0.2mm)))
+
+# "Pad Hole-to-Hole Spacing: 0.45mm"
+(rule "JLC pad hole to pad hole"
+	(condition "A.Type == 'pad' && B.Type == 'pad'")
+	(constraint hole_to_hole (min 0.45mm)))
+
+# "Via hole to Track: 0.2mm"
+(rule "JLC via hole to copper"
+	(condition "A.Type == 'via' && A.Net != B.Net")
+	(constraint hole_clearance (min 0.2mm)))
+
+# "PTH to Track: 0.35mm is recommended, minimum 0.28mm"
+(rule "JLC PTH hole to copper"
+	(condition "A.Type == 'pad' && A.isPlated() && A.Net != B.Net")
+	(constraint hole_clearance (min 0.28mm)))
+
+# "Characters width less than 0.15mm will be unidentifiable."
+# "Characters height less than 40 mil (1.0mm) will be unidentifiable."
+(rule "JLC silkscreen text"
+	(layer "?.Silkscreen")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box' || A.Type == 'Field'")
+	(constraint text_thickness (min 0.15mm))
+	(constraint text_height (min 1.0mm)))
+
+# "The Minimum Distance Between Pad and Silkscreen is 0.15mm."
+(rule "JLC pad to silkscreen"
+	(layer outer)
+	(condition "A.Type == 'pad'")
+	(constraint silk_clearance (min 0.15mm)))
+
+# This project's own rules, tighter than JLCPCB's. They come last so they win
+# over the JLCPCB rules above for the items they match.
+(rule "Project track width"
+	(condition "A.Type == 'track'")
+	(constraint track_width (min 0.2mm)))
+
+(rule "Project copper spacing"
+	(condition "A.Net != B.Net")
+	(constraint clearance (min 0.2mm)))
+
+(rule "Project pour clearance"
+	(condition "(A.Type == 'zone' || B.Type == 'zone') && A.Net != B.Net")
+	(constraint clearance (min 0.25mm)))
+
+(rule "Project copper to edge and cutouts"
+	(constraint edge_clearance (min 0.3mm)))
+
+(rule "Project drill size"
+	(condition "A.Type == 'via' || (A.Type == 'pad' && A.isPlated())")
+	(constraint hole_size (min 0.3mm) (max 6.3mm)))
+
+(rule "Project via annular ring"
+	(condition "A.Type == 'via'")
+	(constraint annular_width (min 0.13mm)))
+
+(rule "Project via hole to hole"
+	(condition "A.Type == 'via' || B.Type == 'via'")
+	(constraint hole_to_hole (min 0.25mm)))
+
+(rule "Project via hole to copper"
+	(condition "A.Type == 'via' && A.Net != B.Net")
+	(constraint hole_clearance (min 0.25mm)))

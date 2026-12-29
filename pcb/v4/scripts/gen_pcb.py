@@ -49,13 +49,25 @@ VIA_D, VIA_DRILL = 0.6, 0.3
 CHANNEL_DX = None
 TOP_RUN_Y = 3.4 - S          # front horizontal from channel to the next column's top via
 BOT_RUN_Y = 66.55 - S         # front horizontal from a column's bottom via to the channel
-# LED GND via, relative to the LED centre: just outside the GND pad's long side
-# (0.27 mm gap), as far from the next column's cutout as the front channel
-# allows, so the back VCC pour keeps a ~0.4 mm neck between via and cutout.
+# LED GND via, relative to the LED centre: beside the GND pad, as far from the
+# next column's cutout as the front channel allows, so the back VCC pour keeps
+# a neck between via and cutout. (With the stock cutout it sat just outside the
+# pad's long side, 0.27 mm from it, at (3.55, -1.10), leaving a ~0.4 mm neck.)
 # Without that neck each GND stub cuts the VCC strip between two columns and
 # every LED's VDD pad ends up on its own island.
-GND_VIA_DX, GND_VIA_DY = 3.55, -1.10
-GND_VIA7_DX, GND_VIA7_DY = GND_VIA_DX, GND_VIA_DY
+# With the toleranced cutout (layout.LED_CUT_*) the next column's cutout is
+# 0.25 mm nearer, so the via sits higher up beside the GND pad, where that
+# cutout falls away: (3.65, -1.55) keeps a VCC neck of about 0.26 mm and
+# 0.27 mm to the front return trace, but is only about 0.03 mm from the GND pad
+# (same net; the via is tented). Column 7 has no next column, and the higher
+# spot would come within 0.18 mm of the right header pads, so it keeps the old one.
+GND_VIA_DX, GND_VIA_DY = 3.65, -1.55
+GND_VIA7_DX, GND_VIA7_DY = 3.55, -1.10
+# Front return trace: this far past the copper-to-cutout clearance, so the GND
+# corridor to the next column's cutouts (about 0.25 mm at the narrowest) stays open.
+CHANNEL_MARGIN = 0.02
+# Top return via: this far right of the next column's centre, clear of its top cutout.
+TOP_VIA_DX = 0.55
 
 
 def mm(x, y):
@@ -166,7 +178,7 @@ def text(s_, pos, size, layer, rot=0, thick=None, justify=None):
     t.SetPosition(mm(*pos))
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I_MM(size, size))
-    t.SetTextThickness(pcbnew.FromMM(thick or max(0.12, size * 0.15)))
+    t.SetTextThickness(pcbnew.FromMM(thick or max(layout.SILK_W, size * 0.15)))
     t.SetTextAngleDegrees(rot)
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)
@@ -218,7 +230,7 @@ for c in range(7):
 d1 = leds[1]
 hole_right = max(rel(g.GetBoundingBox().GetEnd())[0] for g in d1.GraphicalItems()
                  if g.GetLayer() == pcbnew.Edge_Cuts) - COL_X[0]
-CHANNEL_DX = round(hole_right + 0.3 + W_DATA / 2 + 0.12, 3)
+CHANNEL_DX = round(hole_right + layout.COPPER_EDGE + W_DATA / 2 + CHANNEL_MARGIN, 3)
 
 # ---------------------------------------------------------------- other parts
 j1 = place('J1', (0, H))
@@ -269,7 +281,10 @@ for i, c in enumerate(range(1, 7)):
 # there (C7, C13, C14) have 1.6 mm wide pads (layout.NARROW_CAPS) and sit at
 # x = EDGE_CAP_X from the edge: 0.56 mm from the plastic, 0.38 mm from the edge.
 EDGE_CAP_X = 1.18
-caps.append(('C7', (W - EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (54.4, 6.9)))     # beside A4/A3
+# The edge-strip caps (C7, C13, C14) have their refs turned along the strip,
+# above the cap: at 1.0 mm high a horizontal ref is wider than the strip and
+# would come within 0.15 mm of the header pad beside it.
+caps.append(('C7', (W - EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (W - EDGE_CAP_X, 6.1), 90))  # beside A4/A3
 caps.append(('C9', (52.85, 52.1), (0, -1), (0, 1.4), (54.75, 52.1), 90))  # right strip below C15
 # Left strip below the D8-SCL header: GND vias beside pad 2 so the caps stack.
 # C10 starts 0.6 mm below the end of the header plastic (y 52.32); C11 and C8
@@ -283,10 +298,10 @@ else:
     caps.append(('C11', (1.6, 60.1), (0, -1), (1.5, 0.2), (4.2, 59.1), 90))
     caps.append(('C8', (1.6, 65.1), (0, -1), (1.5, 0.2), (4.2, 64.1), 90))
 caps.append(('C12', (51.4, 1.25 - S), (-1, 0), (-0.2, 1.55), (51.4, 3.15 - S)))  # top right corner
-caps.append(('C13', (EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (1.5, 7.2)))
-caps.append(('C14', (EDGE_CAP_X, 36.0), (0, -1), (0, 1.4), (1.5, 33.2)))
+caps.append(('C13', (EDGE_CAP_X, 10.0), (0, -1), (0, 1.4), (EDGE_CAP_X, 6.1), 90))
+caps.append(('C14', (EDGE_CAP_X, 36.0), (0, -1), (0, 1.4), (EDGE_CAP_X, 32.1), 90))
 # Below the power header (plastic ends at y 43.18), 0.7 mm clear of it.
-caps.append(('C15', (52.85, 46.1), (0, -1), (0, 1.4), None))   # named in the legend
+caps.append(('C15', (52.85, 46.1), (0, -1), (0, 1.4), (54.75, 46.1), 90))   # also named in the legend
 for cap in caps:
     ref, pos, d, voff, tpos = cap[:5]
     trot = cap[5] if len(cap) > 5 else 0
@@ -298,8 +313,8 @@ for cap in caps:
     if tpos is None:
         ref_t.SetVisible(False)
     else:
-        ref_t.SetTextSize(pcbnew.VECTOR2I_MM(0.8, 0.8))
-        ref_t.SetTextThickness(pcbnew.FromMM(0.13))
+        ref_t.SetTextSize(pcbnew.VECTOR2I_MM(layout.SILK_H, layout.SILK_H))
+        ref_t.SetTextThickness(pcbnew.FromMM(layout.SILK_W))
         ref_t.SetTextAngleDegrees(trot)
         ref_t.SetPosition(mm(*tpos))
     p2 = pad_pos(fp, '2')
@@ -319,7 +334,7 @@ for c in range(6):
     n, m = c * 10 + 10, c * 10 + 11
     net = leds[n].FindPadByNumber('4').GetNet()
     cx, nx = COL_X[c], COL_X[c + 1]
-    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + 0.45, TOP_RUN_Y)
+    vb, vt = (cx - 0.6, BOT_RUN_Y), (nx + TOP_VIA_DX, TOP_RUN_Y)
     via(vb, net)
     via(vt, net)
     track([pad_pos(leds[n], '4'), vb], W_DATA, pcbnew.B_Cu, net)
@@ -381,7 +396,7 @@ for layer, net in ((pcbnew.F_Cu, GND), (pcbnew.B_Cu, VCC)):
     ol.NewOutline()
     for x, y in ((0, T), (W, T), (W, H), (0, H)):
         ol.Append(pcbnew.FromMM(X0 + x), pcbnew.FromMM(Y0 + y))
-    z.SetLocalClearance(pcbnew.FromMM(0.25))
+    z.SetLocalClearance(pcbnew.FromMM(layout.POUR_CLEARANCE))
     z.SetMinThickness(pcbnew.FromMM(0.2))
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
     z.SetThermalReliefGap(pcbnew.FromMM(0.3))
@@ -413,39 +428,47 @@ if LONG:
 
 # ---------------------------------------------------------------- silkscreen
 F, B = pcbnew.F_SilkS, pcbnew.B_SilkS
-text('DI', (3.4, 1.1 - S), 0.8, F)
-text('DI', (3.4, 1.1 - S), 0.8, B)
-text('SJ2', (5.6, 0.95 - S), 0.8, B)
-text('Ext 5V', (51.2, 64.1), 0.8, B, 90)
-text('+', (52.3, 62.865), 0.8, B)
-text('-', (52.3, 65.405), 0.8, B)
+SH = layout.SILK_H
+text('DI', (3.4, 1.1 - S), SH, F)
+text('DI', (3.4, 1.1 - S), SH, B)
+text('SJ2', (5.9, 0.95 - S), SH, B)
+text('Ext 5V', (51.2, 64.1), SH, B, 90)
+text('+', (52.3, 62.865), SH, B)
+text('-', (52.3, 65.405), SH, B)
 if LONG:
     # The new strip at the USB end carries nothing on the back but copper
     # and silkscreen, so the title and the back legends live there.
     text('Sparkle Shield', (28.0, 62.0), 2.0, F, 0, 0.3)
     text('by Scotty Allen', (28.0, 65.2), 1.2, F)
     text('CC-BY-SA   v4 long', (28.0, 67.6), 1.0, F)
-    text('DO', (54.6, 57.6), 0.8, F)
-    text('DO', (54.6, 57.6), 0.8, B)
-    text('SJ1', (54.6, 36.4), 0.8, B, 90)
+    text('DO', (54.6, 57.6), SH, F)
+    text('DO', (54.6, 57.6), SH, B)
+    text('SJ1', (54.6, 36.4), SH, B, 90)
     # Back legends between the USB-B keep-out (bare board) and the barrel jack.
     text('Solder all the things!', (32.4, 62.4), 1.2, B, 0, 0.2)
     text('C1-14 100nF   C15 10uF', (32.4, 65.4), 1.0, B)
 else:
-    text('Sparkle Shield', (51.6, 51.4), 1.2, F, 90, 0.2)
-    text('by Scotty Allen', (53.25, 51.4), 0.9, F, 90)
-    text('CC-BY-SA   v4', (54.7, 51.4), 0.9, F, 90)
-    text('DO', (41.1, 68.7), 0.8, F)
-    text('DO', (41.1, 68.7), 0.8, B)
-    text('SJ1', (52.4, 58.3), 0.8, B)
+    text('Sparkle Shield', (51.3, 51.4), 1.2, F, 90, 0.2)
+    text('by Scotty Allen', (53.1, 51.4), SH, F, 90)
+    text('CC-BY-SA   v4', (54.75, 51.4), SH, F, 90)
+    text('DO', (41.1, 68.7), SH, F)
+    text('DO', (41.1, 68.7), SH, B)
+    text('SJ1', (52.4, 58.3), SH, B)
     # The USB end margin is free of caps now, so the back legends go there.
-    text('C1-14 100nF   C15 10uF', (12.0, 68.75), 0.8, B)
-    text('Solder all the things!', (30.0, 68.7), 1.0, B)
+    # At 1.0 mm high the two only just fit side by side between the board
+    # corner and the DO pad, so the value legend has two spaces, not three.
+    text('C1-14 100nF  C15 10uF', (12.1, 68.75), SH, B)
+    text('Solder all the things!', (31.0, 68.7), SH, B)
 
 # ---------------------------------------------------------------- settings
 ds = board.GetDesignSettings()
 ds.m_TentViasFront = True
 ds.m_TentViasBack = True
+# JLCPCB's minimum solder mask web between pads is 0.10 mm for green, red,
+# yellow, blue and purple mask and 0.13 mm for black and white. The colour is
+# not decided, so DRC's solder mask bridge check (on, as an error, in
+# project_template.json) uses the larger one.
+ds.m_SolderMaskMinWidth = pcbnew.FromMM(0.13)
 
 board.Save(OUT)
 # Reload so the design rules in SparkleShield.kicad_pro apply to the fill.

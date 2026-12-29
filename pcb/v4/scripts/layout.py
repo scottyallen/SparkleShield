@@ -70,5 +70,50 @@ LED_PLASTIC_MIN = 0.2
 # 1.6 mm (the 1206 body width); pad length, and so the solder fillet at each
 # end, is unchanged.
 NARROW_CAPS = ('C7', 'C13', 'C14')
+
+# LED cutout, in the LED footprint's own frame (x along the legs, which leave
+# the body's two short sides). Datasheet body 3.2 x 2.8 mm +-0.1 mm. JLCPCB
+# routes non-plated slots to +-0.2 mm on size with a 1.0 mm minimum bit (so no
+# inside corner tighter than 0.5 mm radius) and does not make rectangular slots
+# without rounded corners (capabilities page, read 2026-12-28). The stock
+# 3.4 x 3.0 mm cutout leaves 0.1 mm per side, so a 3.3 x 2.9 mm body does not
+# fit a slot made 0.2 mm under size. This one is 3.64 x 3.40 mm: that body
+# still fits a slot 0.2 mm under size with 0.07 mm per side to spare along the
+# legs and 0.15 mm across them, where a sideways shift would push the legs off
+# their pads. It is the largest cutout that keeps 0.3 mm copper to cutout and
+# still leaves room for the front GND pour between a column-return trace and
+# the next column (3.70 x 3.50 mm, with 0.2 mm per side along and across, only
+# routes with 0.2 or 0.25 mm copper to cutout).
+LED_CUT_HX, LED_CUT_HY = 1.82, 1.70     # half sizes between the straight edges
+LED_RELIEF_R = 0.55                     # corner reliefs: >= the 0.5 mm bit radius
+LED_RELIEF_TILT = 32.0                  # deg from +-y toward +-x, see gen_footprints.cutout
+LED_BODY = (1.6, 1.4)                   # nominal half sizes
+LED_BODY_TOL = 0.05                     # per side (+-0.1 mm on size)
+SLOT_TOL = 0.1                          # per side (+-0.2 mm on size)
+# verify.py fails below these nominal clearances to the body, per side.
+LED_CUT_MIN_X, LED_CUT_MIN_Y = 0.2, 0.28
+
+# Project copper rules (tighter than JLCPCB's minimums). gen_project.py writes
+# them into the board setup and restates them as custom DRC rules, gen_pcb.py
+# uses them for the pours and the front return channels.
+MIN_CLEARANCE = 0.2         # track/pad/via spacing
+POUR_CLEARANCE = 0.25       # pour to other-net copper
+COPPER_EDGE = 0.3           # copper to the board edge and the LED cutouts
+MIN_TRACK = 0.2
+MIN_DRILL = 0.3
+MIN_VIA_ANNULAR = 0.13
+MIN_HOLE_CLEARANCE = 0.25
+MIN_HOLE_TO_HOLE = 0.25
 CAP_NARROW_W = 1.6
 CAP_NARROW_FP = 'C_1206_3216Metric_Pad1.33x1.60mm_HandSolder'
+
+# Silkscreen text: JLCPCB says characters under 1.0 mm high or 0.15 mm stroke
+# are unidentifiable (capabilities page, read 2026-12-28), so every silkscreen
+# text is at least this size, which the JLCPCB rules in the DRC rule file check.
+SILK_H = 1.0
+SILK_W = 0.15
+# Header pin labels sit at the v3 positions, one per pin at 2.54 mm pitch; at
+# full 1.0 mm character width "13" and "GND" (and "3v" and "RST") come within
+# 0.32 mm and read as one word, so those labels use narrower characters. JLCPCB
+# gives minimums for height and stroke only.
+PIN_LABEL_CHAR_W = 0.8

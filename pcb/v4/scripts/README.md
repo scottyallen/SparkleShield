@@ -15,12 +15,12 @@ The long board was explored and not shipped (v4 uses taller pin headers instead)
 
 | Script | Writes |
 |---|---|
-| `gen_footprints.py` | `SparkleShield.pretty/`: hand-solder MINI-E, Arduino header set at the v3 positions (with the tall-header 3D models pointing out of the back, and the header plastic drawn on B.Fab and B.CrtYd), peg-less screw terminal, wire pad, 1206 cap with 1.6 mm wide pads |
+| `gen_footprints.py` | `SparkleShield.pretty/`: hand-solder MINI-E (3.64 x 3.40 mm cutout sized for JLCPCB slot tolerance, from `layout.LED_CUT_*`), Arduino header set at the v3 positions (with the tall-header 3D models pointing out of the back, and the header plastic drawn on B.Fab and B.CrtYd), peg-less screw terminal, wire pad, 1206 cap with 1.6 mm wide pads |
 | `make_tall_header.py` | `SparkleShield.3dshapes/`: STEP models (gzip-compressed `.stpZ`) of the XFCN PZ254V-21-40-A60-1500 tall header; run with `uv run --no-project --with build123d python -I scripts/make_tall_header.py SparkleShield.3dshapes` from `pcb/v4`. Not run by `build.sh`. |
 | `gen_schematic.py [n_caps]` | `SparkleShield.kicad_sch` (number of 100 nF caps from `layout.py`) |
-| `gen_project.py` | `SparkleShield.kicad_pro` from `project_template.json`, with JLCPCB-class rules, and `SparkleShield.kicad_dru` (capacitors clear of the header plastic) |
+| `gen_project.py` | `SparkleShield.kicad_pro` from `project_template.json`, with JLCPCB-class rules, and `SparkleShield.kicad_dru`: capacitors clear of the header plastic, JLCPCB's 2-layer 1 oz limits (each quoting JLCPCB's capabilities page, read 2026-12-28), then this project's tighter copper rules restated, because a custom rule overrides the board setup and netclass values |
 | `gen_pcb.py build/netlist.xml` | `SparkleShield.kicad_pcb`: placement, routing, pours, silk, zone fill |
-| `verify.py` | chain / position / net checks, the clearance figures, Uno keep-outs and header-plastic clearance (takes 90 s to a few minutes) |
+| `verify.py` | chain / position / net checks, the clearance figures, the LED cutout against the LED body (nominal and at JLCPCB's slot tolerance), Uno keep-outs and header-plastic clearance (takes 90 s to a few minutes) |
 | `drc_summary.py build/drc.json` | DRC report grouped by type |
 | `fab.sh` | `fab/`, `bom.csv`, `renders/`, `fit-test.pdf` |
 

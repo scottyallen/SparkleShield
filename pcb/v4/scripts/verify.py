@@ -11,6 +11,10 @@
    - minimum LED-pad-to-via gap (different net, and same net)
    - minimum web between adjacent LED cutouts
    - minimum cutout-to-board-edge distance
+   - the LED cutout size and its clearance to the LED body: fails if the
+     nominal clearance to a 3.2 x 2.8 mm body is under layout.LED_CUT_MIN_X
+     (0.2 mm) along the legs or LED_CUT_MIN_Y (0.28 mm) across, or if a
+     3.3 x 2.9 mm body does not fit the cutout made 0.2 mm under size
 4. Uno keep-outs: plan-view distance from the Uno's USB-B shell and barrel
    jack to every capacitor (pads and body) must be >= 1.0 mm in every variant;
    in v4-long the same holds for every back-side pad and part body.
@@ -249,6 +253,40 @@ def edge_dist(x, y):
 ed = min((edge_dist(*p), n) for n in cut for p in cut[n][1])
 print('min cutout-to-board-edge distance: %.3f mm (D%d)' % ed)
 check(web[0] > 0.5 and ed[0] > 0.5, 'cutout web and edge distance sane')
+
+# Cutout size against the LED body, in the footprint's own frame (x along the
+# legs). Datasheet body 3.2 x 2.8 mm +-0.1 mm; JLCPCB routes non-plated slots to
+# +-0.2 mm on size (capabilities page, read 2026-12-28). See layout.LED_CUT_*.
+BODY_NOM, BODY_TOL, SLOT_TOL = layout.LED_BODY, layout.LED_BODY_TOL, layout.SLOT_TOL
+lib = pcbnew.FootprintLoad(os.path.join(PROJ, 'SparkleShield.pretty'), 'LED_SK6812MINI-E_ReverseMount_HandSolder')
+lp = cutout(lib)[1]
+hx = min(abs(x) for x, y in lp if abs(y) <= BODY_NOM[1])
+hy = min(abs(y) for x, y in lp if abs(x) <= BODY_NOM[0])
+print('LED cutout: %.3f x %.3f mm between its straight edges (footprint frame, x along the legs)' % (2 * hx, 2 * hy))
+print('   nominal clearance to a 3.2 x 2.8 mm body: x %.3f, y %.3f mm per side' % (hx - BODY_NOM[0], hy - BODY_NOM[1]))
+check(hx - BODY_NOM[0] >= layout.LED_CUT_MIN_X - 1e-6 and hy - BODY_NOM[1] >= layout.LED_CUT_MIN_Y - 1e-6,
+      'LED cutout nominal clearance to the body >= %.2f mm along the legs and >= %.2f mm across' % (
+          layout.LED_CUT_MIN_X, layout.LED_CUT_MIN_Y))
+wx = hx - SLOT_TOL - BODY_NOM[0] - BODY_TOL
+wy = hy - SLOT_TOL - BODY_NOM[1] - BODY_TOL
+# Corners too: every point of the cutout outline (arcs sampled as chords,
+# which lie inside the arcs, so this errs toward failing) must be at least
+# SLOT_TOL from a centred sharp-cornered maximum body, so the body still fits
+# when the whole outline comes SLOT_TOL inward.
+bx, by = BODY_NOM[0] + BODY_TOL, BODY_NOM[1] + BODY_TOL
+
+
+def rect_dist(x, y):
+    return math.hypot(max(abs(x) - bx, 0), max(abs(y) - by, 0))
+
+
+corner = min(min(rect_dist(*p), rect_dist(*q), seg_dist(p, q, (bx, by), (bx, by)), seg_dist(p, q, (-bx, by), (-bx, by)),
+                 seg_dist(p, q, (bx, -by), (bx, -by)), seg_dist(p, q, (-bx, -by), (-bx, -by)))
+             for p, q in cutout(lib)[0])
+print('   worst case (3.3 x 2.9 mm body, slot 0.2 mm under size): x %.3f, y %.3f mm per side left for position error; '
+      'closest outline point to the centred body %.3f mm (needs >= %.2f)' % (wx, wy, corner, SLOT_TOL))
+check(wx >= -1e-6 and wy >= -1e-6 and corner >= SLOT_TOL - 1e-3,
+      'a 3.3 x 2.9 mm body fits a cutout 0.2 mm under nominal (straight edges and corners)')
 
 
 # ---------------------------------------------------------------- 4. Uno keep-outs

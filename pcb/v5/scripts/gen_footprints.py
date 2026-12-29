@@ -157,6 +157,15 @@ def arduino_footprint():
         width = LABEL_W if len(label) <= 3 else LABEL_W_LONG
         fp.append(['fp_text', 'user', Q(label), ['at', x, round(y, 4), 90], ['layer', Q('F.SilkS')],
                    ['uuid', uid()], ['effects', ['font', ['size', LABEL_H, width], ['thickness', 0.15]]]])
+    # v3 left the two I2C pins after AREF unlabelled; v5 labels them. They sit in
+    # the same column as the other labels of that header. The reserved pin at
+    # the start of the power header stays blank: it does nothing.
+    left_x = next(float(t.get('x')) for t in pkg.findall('text')
+                  if t.get('layer') == '21' and (t.text or '').strip() == 'AREF')
+    for label in ('SDA', 'SCL'):
+        fp.append(['fp_text', 'user', Q(label), ['at', left_x, round(pad_at[label], 4), 90],
+                   ['layer', Q('F.SilkS')], ['uuid', uid()],
+                   ['effects', ['font', ['size', LABEL_H, LABEL_W], ['thickness', 0.15]]]])
     fp.append(['embedded_fonts', 'no'])
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run

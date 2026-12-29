@@ -22,7 +22,7 @@ r.update({
     'min_via_diameter': 0.6,
     'min_through_hole_diameter': layout.MIN_DRILL,
     'min_via_annular_width': layout.MIN_VIA_ANNULAR,
-    'min_text_height': 0.8,
+    'min_text_height': layout.SILK_H,
 })
 d['board']['design_settings']['track_widths'] = [0.0, 0.25, 0.4, 0.6, 1.0]
 d['board']['design_settings']['via_dimensions'] = [{'diameter': 0.0, 'drill': 0.0}, {'diameter': 0.6, 'drill': 0.3}]

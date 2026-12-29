@@ -33,6 +33,7 @@ V3_BRD = layout.V3_BRD
 # (0.160 in) there (Arduino's board file, KiCad's Module:Arduino_UNO_R3), so the
 # whole D8..SCL header moves 0.254 mm further from D7 (toward the USB end).
 IOH_FIX = 4.064 - 3.81
+LABEL_H, LABEL_W, LABEL_W_LONG = 1.0, 0.75, 0.6  # header pin labels: character height, width, and width for 4 letters
 IOH_PADS = range(23, 33)        # D8, D9, ..., SDA, SCL
 
 # The four header pieces: (pins, pin x, Eagle y of pin 1). Pins run toward -y
@@ -126,16 +127,36 @@ def arduino_footprint():
         fp.append(['pad', Q(str(n)), 'thru_hole', shape, ['at', x, y], ['size', 1.88, 1.88],
                    ['drill', 1.016], ['layers', Q('*.Cu'), Q('*.Mask')], ['remove_unused_layers', 'no'],
                    ['uuid', uid()]])
-    # v3 pin labels on the front silkscreen
+    # Pin labels on the front silkscreen. The label text and which side of the
+    # header it sits on come from v3; where it sits ALONG the header does not.
+    # v3 nudged its longer labels off their pins by eye (AREF by half a pitch,
+    # IOR by a quarter) so they would not run into each other in Eagle's font,
+    # and they come out wider in KiCad's. Here every label is centred on its own
+    # pin, and the characters are drawn narrower than they are tall so that the
+    # 3 and 4 letter labels fit in the 2.54 mm between pins. The height stays at
+    # JLCPCB's 1.0 mm minimum.
+    pad_at = {}
+    for pad in pkg.findall('pad'):
+        y = -float(pad.get('y'))
+        if num[pad.get('name')] in IOH_PADS:
+            y += IOH_FIX
+        pad_at[pad.get('name')] = y
+    left = {'0': ('RX',), '1': ('TX',), 'GND': ('GND@2',), 'AREF': ('AREF',)}
+    left.update({str(n): ('D%d' % n,) for n in range(2, 14)})
+    right = {'IOR': ('IOREF',), 'RST': ('RES',), '3v': ('3.3V',), '5v': ('5V',),
+             'GND': ('GND@0', 'GND@1'), 'Vin': ('VIN',)}
+    right.update({str(n): ('A%d' % n,) for n in range(6)})
     for t in pkg.findall('text'):
-        if t.get('layer') != '21' or not (t.text or '').strip():
+        label = (t.text or '').strip()
+        if t.get('layer') != '21' or not label:
             continue
         x = float(t.get('x'))
-        y = -float(t.get('y'))
-        if x < 10 and y > -43:      # labels of the D8..SCL header
-            y += IOH_FIX
-        fp.append(['fp_text', 'user', Q(t.text.strip()), ['at', x, y, 90], ['layer', Q('F.SilkS')],
-                   ['uuid', uid()], ['effects', ['font', ['size', 1.0, 1.0], ['thickness', 0.15]]]])
+        pins = (left if x < 10 else right)[label]
+        y = sum(pad_at[name] for name in pins) / len(pins)
+        # A 4 letter label (AREF) needs narrower letters still, or it touches its neighbour.
+        width = LABEL_W if len(label) <= 3 else LABEL_W_LONG
+        fp.append(['fp_text', 'user', Q(label), ['at', x, round(y, 4), 90], ['layer', Q('F.SilkS')],
+                   ['uuid', uid()], ['effects', ['font', ['size', LABEL_H, width], ['thickness', 0.15]]]])
     fp.append(['embedded_fonts', 'no'])
     # 3D: non-stackable male headers, plastic under the board, pins pointing
     # down out of the back toward the Arduino. Model origin = pin 1, pins run

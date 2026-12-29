@@ -411,7 +411,7 @@
 		(uuid "637f331b-d154-5405-961a-6780d67fe2db")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -422,7 +422,7 @@
 		(uuid "67fc2308-d208-5d8e-9604-4e55dc599a8b")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -433,7 +433,7 @@
 		(uuid "c9537acb-4347-5dcf-9ed5-18a55a602831")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -444,7 +444,7 @@
 		(uuid "a4aed025-1369-52b5-bcbd-6f8e44348342")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -455,7 +455,7 @@
 		(uuid "0ea0bb80-0e09-5e62-92d4-5012551e122a")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -466,7 +466,7 @@
 		(uuid "d6a8c13b-e885-5db9-a8ac-4eea2500c0f2")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -477,7 +477,7 @@
 		(uuid "0bb5163c-a94e-5d4d-aeaf-7aa572fec2ae")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -488,7 +488,7 @@
 		(uuid "e12f8b63-40c9-5986-897b-04fbbb1926fd")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -499,7 +499,7 @@
 		(uuid "e2a8a984-4e2b-5ce9-bfed-a24c85aae400")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -510,7 +510,7 @@
 		(uuid "938fee90-8d38-5907-957a-0146068a4515")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -521,7 +521,7 @@
 		(uuid "0ccb5f46-9464-5888-b3de-9e4179a45e12")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -532,7 +532,7 @@
 		(uuid "b65fba0f-6f40-50a8-883e-3d3f4bb98fef")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -543,7 +543,7 @@
 		(uuid "833844a7-b6e3-555a-a077-0a9dc05e5bdb")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -554,7 +554,7 @@
 		(uuid "a00b695c-52f7-590c-8f75-c1053ae60c2f")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -565,18 +565,18 @@
 		(uuid "20d5981c-1de4-56cc-a948-1b0d5ce2c709")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
 	)
 	(fp_text user "IOR"
-		(at 54.61 -29.845 90)
+		(at 54.61 -30.48 90)
 		(layer "F.SilkS")
 		(uuid "f093077e-f2f1-5763-a66d-e7f33edf9afe")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -587,7 +587,7 @@
 		(uuid "4f630b7c-7924-561c-8e9d-dcabb5a0c654")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -598,7 +598,7 @@
 		(uuid "8201af26-66b8-572c-893b-54b511ffdc8e")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -609,7 +609,7 @@
 		(uuid "cbe6ad01-f339-50d6-b944-7954f589864c")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -620,7 +620,7 @@
 		(uuid "05ecb7fc-5173-5b9b-9295-f3709b6219cc")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -631,7 +631,7 @@
 		(uuid "ce27afaa-6ecd-50ef-a1ac-f5c2a8fb6563")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -642,7 +642,7 @@
 		(uuid "57ff73c1-8aba-5c5e-bb40-d75fe34376e4")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -653,7 +653,7 @@
 		(uuid "3c2be176-bfa7-5dbf-8c37-10852c132636")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -664,7 +664,7 @@
 		(uuid "7a5a2938-9a5e-513f-892c-8da0c000497c")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -675,7 +675,7 @@
 		(uuid "8a99c13b-e5ac-5152-bf13-37cc98238492")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -686,7 +686,7 @@
 		(uuid "b3d64ec7-ccf0-560b-9f1c-b5e47feee6e1")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
@@ -697,18 +697,18 @@
 		(uuid "4b3eb3ce-163a-51b4-a85d-3324f5bac6ed")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.75)
 				(thickness 0.15)
 			)
 		)
 	)
 	(fp_text user "AREF"
-		(at 1.27 -22.606 90)
+		(at 1.27 -23.876 90)
 		(layer "F.SilkS")
 		(uuid "0289ec5d-5bcd-51a0-a55a-a86c7be0b195")
 		(effects
 			(font
-				(size 1 1)
+				(size 1 0.6)
 				(thickness 0.15)
 			)
 		)
